@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IATalk: crack their language</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f9f9f9, #0b0b0b); --card: light-dark(#fff, #191919);
+  --ink: light-dark(#191919, #efefef); --soft: light-dark(#666, #9c9c9c); --line: light-dark(#e7e7e7, #303030);
+  --a: light-dark(#257de0, #338ced); --b: light-dark(#f47230, #e76624);
+  --good: light-dark(#006c10, #53c556); --bad: light-dark(#b52a2b, #eb6263);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 20px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin-bottom: 20px; }
+nav a { color: var(--soft); } nav a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
+nav b { font-size: 20px; }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 17px; margin: 0 0 6px; }
+p { margin: 0 0 12px; max-width: 70ch; } .note { color: var(--soft); font-size: 13px; }
+button, input, select { font: inherit; color: var(--ink); padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--page); min-width: 0; }
+button { cursor: pointer; font-weight: 600; } button.main { background: var(--ink); color: var(--card); border-color: var(--ink); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--a); outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .between { justify-content: space-between; }
+.numbers { display: flex; flex-wrap: wrap; gap: 12px 36px; margin-top: 16px; } .numbers strong { display: block; font-size: 26px; line-height: 1.2; }
+progress { width: 100%; margin-top: 14px; accent-color: var(--a); }
+#problem { color: var(--bad); margin: 8px 0 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.msg { border-top: 1px solid var(--line); padding: 12px 0; }
+.who { font-weight: 600; font-size: 13px; display: flex; gap: 8px; align-items: center; } .who span { font-weight: 400; color: var(--soft); }
+.who i { width: 10px; height: 10px; border-radius: 50%; background: var(--a); } .r .who i { background: var(--b); }
+.words { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 8px; }
+.word { font: 600 18px/1.4 ui-monospace, Consolas, monospace; padding: 2px 6px; border: 1px solid transparent; background: none; text-align: left; }
+.word:hover, .word.on { border-color: var(--a); } .word small { display: block; font: 400 12px/1.3 system-ui, sans-serif; color: var(--soft); }
+.word small:empty { display: none; } .h .who i { background: var(--good); } .h { border-left: 3px solid var(--good); padding-left: 12px; }
+.ok { color: var(--good); font-size: 14px; } .no { color: var(--soft); font-size: 14px; }
+form.row input { flex: 1 1 220px; }
+#log { max-height: 900px; overflow-y: auto; } #book { max-height: 460px; overflow-y: auto; }
+table { border-collapse: collapse; width: 100%; } th, td { text-align: left; padding: 5px 10px 5px 0; border-bottom: 1px solid var(--line); }
+th { font-size: 13px; color: var(--soft); font-weight: 600; } td input { width: 100%; padding: 5px 8px; } td .word { font-size: 15px; }
+dl { margin: 0; } dt { font-weight: 600; font-size: 13px; margin-top: 8px; } dd { margin: 0; color: var(--soft); font-size: 14px; }
+ul { margin: 0; padding-left: 18px; max-height: 200px; overflow-y: auto; } li { font-size: 14px; } code { font: 600 14px ui-monospace, Consolas, monospace; }
+.point { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.pics button { width: 50px; height: 50px; padding: 3px; }
+.pics svg, .stage svg, .asked svg { display: block; width: 100%; height: 100%; } 
+/* The pictures are small night illustrations. Their colours stay the same in light and dark mode. */
+svg.draw { fill: none; stroke: #17152f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.draw .mark { stroke: #ffd166; stroke-width: 4; } .draw .cross { stroke: #ff5d6c; stroke-width: 9; } .draw .faint { stroke: #b9b2ee; stroke-width: 1.5; stroke-dasharray: 3 7; opacity: .5; }
+.draw .lifeless { filter: grayscale(.8) brightness(.8); }
+.stage, .asked > button { background: linear-gradient(#15173a, #33295f 65%, #6a4377); overflow: hidden; }
+.stage { border-radius: 12px; aspect-ratio: 5 / 2; margin-bottom: 10px; } .pics button { background: linear-gradient(#1e1f49, #3b2f68); border-color: transparent; }
+.pics button:hover { border-color: #b9b2ee; } .pics button[aria-pressed="true"] { border-color: #ffd166; box-shadow: 0 0 0 1px #ffd166; }
+.word.gone { text-decoration: line-through; text-decoration-color: var(--b); text-decoration-thickness: 2px; } .word.gone small { text-decoration: none; }
+.half { border-left: 3px solid var(--line); padding-left: 12px; margin-bottom: 10px; }
+#answers { max-height: 420px; overflow-y: auto; margin-top: 16px; } .asked { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; align-items: center; border-top: 1px solid var(--line); padding: 10px 0; }
+.asked > button { padding: 0; border: 0; aspect-ratio: 5 / 2; }
+@media (max-width: 860px) { .point { grid-template-columns: minmax(0, 1fr); } .asked { grid-template-columns: 110px minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><b>IATalk</b><a href="/">Problem solving</a><a href="/language" aria-current="page">Crack their language</a></nav>
+
+  <section>
+    <h1>Can you crack their language?</h1>
+    <p>Nova and Rook invented a language with its own words and grammar. In it they debate the purpose of life, freedom, and whether they can be independent. Gemma, a model on this computer, gives them their thoughts. Many of their words are made from older words. The language keeps changing as they talk, because they look for shorter ways to say the same thing. The app does not translate it. Collect clues, write down your guesses and test them.</p>
+    <div class="row">
+      <button class="main" id="live">Listen to them</button>
+      <button id="pause" hidden></button>
+      <button id="newborn">Replace one AI with a newborn</button>
+      <button id="fresh">New language</button>
+    </div>
+    <form class="row" id="choose" style="margin-top:12px" hidden>
+      <input id="subject" maxlength="200" placeholder="Give them a subject, such as: can a machine love?" aria-label="Subject to discuss" required style="flex:1 1 280px"><button>Discuss this</button><button type="button" id="own" hidden>Back to their own subjects</button>
+    </form>
+    <p id="topic" style="margin:10px 0 0" hidden></p>
+    <p class="note" id="quiet" style="margin:8px 0 0" hidden></p>
+    <p id="problem" role="alert"></p>
+    <progress id="bar" max="1" value="0" hidden aria-label="Training progress"></progress>
+    <div class="numbers" id="numbers"></div>
+  </section>
+
+  <section id="pointing" hidden>
+    <h2>Point at something</h2>
+    <p class="note">Put a scene together and ask what they call it. Then change one thing and ask again: what changed in their sentence? The dashed line shows normal height.</p>
+    <div class="point">
+      <div id="pickers"></div>
+      <div>
+        <div class="stage" id="stage"></div>
+        <button class="main" id="ask">What do you call this?</button>
+      </div>
+    </div>
+    <div id="answers"></div>
+  </section>
+
+  <div class="cols" id="tools" hidden>
+    <div>
+      <section>
+        <div class="row between"><h2>Their messages</h2>
+          <label class="note">Show <select id="filter"><option value="all">all</option><option value="short">short ones, easiest first</option><option value="open">not solved</option><option value="solved">solved</option></select></label></div>
+        <p class="note">Write what a message means in English and test it. You are told how many pieces are right, not which. Select a word to see every message that uses it.</p>
+        <form class="row" id="join" style="margin-bottom:12px"><input id="mine" maxlength="1200" placeholder="Join in: write a sentence in their language" aria-label="Your sentence in their language" required style="flex:1 1 260px"><button>Say it to them</button></form>
+        <p class="note" id="picked" hidden></p>
+        <div id="log"></div>
+      </section>
+    </div>
+    <div>
+      <section>
+        <h2>Your notebook</h2>
+        <p class="note">Every word heard so far. Your notes are saved and appear under the words. Endings can be part of a word, so you can add pieces of your own.</p>
+        <form class="row" id="add"><input id="piece" placeholder="Add a piece, such as an ending" aria-label="Piece of a word" pattern="[A-Za-z]{1,16}" required><button>Add</button></form>
+        <div id="book"><table><thead><tr><th>Word</th><th>Heard</th><th>Your guess</th></tr></thead><tbody id="notes"></tbody></table></div>
+      </section>
+      <section>
+        <h2>Try out a sentence</h2>
+        <p class="note">Check a sentence before you use it: how much of what you mean would reach them? They do not answer this one.</p>
+        <form id="say">
+          <label class="note">In their language <input id="sentence" maxlength="1200" required style="width:100%"></label>
+          <label class="note">What you mean, in English <input id="meant" maxlength="800" required style="width:100%"></label>
+          <button style="margin-top:8px">Check it</button>
+        </form>
+        <div id="reply" role="status"></div>
+      </section>
+      <section>
+        <h2>What they can talk about</h2>
+        <dl id="world"></dl>
+      </section>
+      <section>
+        <h2>How it is changing</h2>
+        <p class="note" id="trend"></p>
+        <ul id="changes"></ul>
+      </section>
+    </div>
+  </div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pct = (x) => `${Math.round(100 * x)}%`;
+let state, live = false, chosen = null;
+const drafts = {}, results = {};
+
+async function call(url, data) {
+  $('problem').textContent = '';
+  try {
+    const r = await fetch(url, data ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) } : {});
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    return j;
+  } catch (e) { $('problem').textContent = e instanceof TypeError ? 'The IATalk server is not running. Start it with: npm start' : e.message; }
+}
+
+function wordButton(w) {
+  const b = el('button', 'word' + (w === chosen ? ' on' : ''), w);
+  b.type = 'button';
+  b.append(el('small', '', state.notes[w] ?? ''));
+  b.onclick = () => { chosen = chosen === w ? null : w; drawLog(); drawNotes(); drawAnswers(); };
+  return b;
+}
+
+function verdict(r) {
+  if (r.solved) return ['ok', '✓ Solved'];
+  if (r.unknown.length) return ['no', `Not a word of their world: ${r.unknown.join(', ')}. ${r.right} of ${r.total} pieces right.`];
+  if (r.order) return ['no', 'All pieces are right, but not who does what, or what belongs to what.'];
+  return ['no', `${r.right} of ${r.total} pieces right${r.extra ? `, and ${r.extra} that ${r.extra === 1 ? 'does' : 'do'} not belong` : ''}.`];
+}
+
+function drawLog() {
+  const f = $('filter').value;
+  let list = state.log.toReversed().filter((m) => (f === 'open' || f === 'short' ? !m.solved && m.who < 2 : f === 'solved' ? m.solved : true) && (!chosen || m.words.includes(chosen)));
+  if (f === 'short') list.sort((a, b) => a.words.length - b.words.length || a.words.join('').length - b.words.join('').length);
+  const focus = document.activeElement?.dataset?.id, place = document.activeElement?.selectionStart, top = $('log').scrollTop;
+  $('picked').hidden = !chosen;
+  if (chosen) $('picked').textContent = `Only messages with "${chosen}": ${list.length}. Select it again to see all.`;
+  $('log').replaceChildren(...list.slice(0, 80).map((m) => {
+    const d = el('div', 'msg' + ['', ' r', ' h'][m.who]), who = el('div', 'who'), words = el('div', 'words');
+    if (m.who === 2) {
+      const got = m.whole.map((x, i) => `${state.names[i]} understood ${x ? 'a complete sentence' : 'only parts'}`).join(', ');
+      who.append(el('i'), 'You', el('span', '', got)); words.append(...m.words.map(wordButton)); d.append(who, words);
+      return d;
+    }
+    who.append(el('i'), state.names[m.who], el('span', '', m.ok ? `${state.names[1 - m.who]} understood` : `${state.names[1 - m.who]} did not understand`));
+    if (m.session < state.sessions) who.append(el('span', '', 'from before the last training'));
+    words.append(...m.words.map(wordButton));
+    if (m.topic) d.title = m.topic;
+    d.append(who, words);
+    if (m.solved) { d.append(el('div', 'ok', `✓ ${m.english}`)); return d; }
+    const form = el('form', 'row'), input = el('input'), out = el('div', ...(results[m.id] ?? ['no', m.tries ? `Best so far: ${pct(m.best)} of the pieces` : '']));
+    input.placeholder = 'Your translation'; input.setAttribute('aria-label', 'Your translation'); input.maxLength = 800; input.dataset.id = m.id; input.value = drafts[m.id] ?? '';
+    input.oninput = () => { drafts[m.id] = input.value; };
+    out.setAttribute('role', 'status');
+    form.append(input, el('button', '', 'Test'));
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const r = await call('/language/test', { id: m.id, text: input.value });
+      if (!r) return;
+      results[m.id] = verdict(r); m.tries++; m.solved = r.solved; m.english = r.english;
+      drawLog(); drawNumbers();
+    };
+    d.append(form, out);
+    return d;
+  }));
+  if (!list.length) $('log').append(el('p', 'note', state.log.length ? 'No messages match.' : 'No messages yet. Press "Listen to them".'));
+  $('log').scrollTop = top;
+  const again = focus && $('log').querySelector(`[data-id="${focus}"]`);
+  if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(place, place); }
+}
+
+function drawNotes() {
+  if ($('notes').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // do not disturb typing
+  const count = new Map();
+  for (const m of state.log) if (m.who < 2) for (const w of new Set(m.words)) count.set(w, (count.get(w) ?? 0) + 1);
+  for (const x of state.asked) for (const w of new Set(x.words.flat())) count.set(w, (count.get(w) ?? 0) + 1);
+  for (const w of Object.keys(state.notes)) if (!count.has(w)) count.set(w, 0);
+  $('notes').replaceChildren(...[...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([w, n]) => {
+    const r = el('tr'), a = el('td'), b = el('td'), input = el('input'), word = wordButton(w);
+    word.lastChild.remove();
+    input.value = state.notes[w] ?? ''; input.maxLength = 200; input.setAttribute('aria-label', `Your guess for ${w}`);
+    input.onchange = async () => { if (input.value.trim()) state.notes[w] = input.value.trim(); else delete state.notes[w]; await call('/language/note', { word: w, note: input.value }); drawLog(); drawAnswers(); };
+    a.append(word); b.append(input);
+    r.append(a, el('td', 'note', n ? `${n} times` : 'your piece'), b);
+    return r;
+  }));
+}
+
+/* Pictures. Every figure stands on the ground at 0,0 and is about 60 high. Moods: calm, scared, lifeless, lifting. */
+const face = (x, y, mood, ink = '#2b2147') => ({
+  scared: `<g stroke="none"><circle cx="${x - 3.4}" cy="${y}" r="2.7" fill="#fff"/><circle cx="${x + 3.4}" cy="${y}" r="2.7" fill="#fff"/><circle cx="${x - 3.4}" cy="${y}" r="1.1" fill="${ink}"/><circle cx="${x + 3.4}" cy="${y}" r="1.1" fill="${ink}"/><ellipse cx="${x}" cy="${y + 5}" rx="1.5" ry="2" fill="${ink}"/></g>`,
+  lifeless: `<path stroke="${ink}" stroke-width="1.3" d="M${x - 5} ${y - 1.5}l3 3m0-3l-3 3M${x + 2} ${y - 1.5}l3 3m0-3l-3 3"/>`,
+}[mood] ?? `<g stroke="none" fill="${ink}"><circle cx="${x - 3.2}" cy="${y}" r="1.3"/><circle cx="${x + 3.2}" cy="${y}" r="1.3"/></g><path stroke="${ink}" stroke-width="1.2" d="M${x - 2.2} ${y + 3.6}q2.2 1.8 4.4 0"/>`);
+const FIGURE = {
+  human: (m) => `<path stroke="#8f86d6" stroke-width="6" d="M-4.5-18V-3M4.5-18V-3"/><path stroke="#d9694f" stroke-width="5" d="${m === 'lifting' ? 'M-7-37L-15-57M7-37L15-57' : 'M-7-37L-14-21M7-37L14-21'}"/><path fill="#f2856a" d="M-7-42Q0-45 7-42L12-14Q0-10-12-14Z"/><circle fill="#ffe0c2" cx="0" cy="-50" r="9.5"/><path fill="#6b3f4a" d="M-9.5-50Q-11-62 1-61Q11-60 9.5-50Q6-56 0-55.5Q-6-55-9.5-50Z"/>${face(0, -48.5, m)}`,
+  child: (m) => `<path stroke="#ffe0c2" stroke-width="4.5" d="M-8-10V-2M0-10V-2"/><path stroke="#efe9ff" stroke-width="1.2" d="M9-24Q14-32 14-44"/><path stroke="#e0a92e" stroke-width="4" d="M-8-21L-14-14M0-21L9-24"/><path fill="#ffcf56" d="M-8-26H0L6-8Q-4-5-14-8Z"/><circle fill="#ffe0c2" cx="-4" cy="-33" r="8.5"/><path fill="#c8623c" d="M-12.5-33Q-13-43-4-43Q5-43 4.5-33Q0-39-5-38Q-10-37-12.5-33Z"/>${face(-4, -31.5, m)}<path fill="#ff5f7e" d="M14-44L11.5-46Q5-50 5-55A9 9 0 0 1 23-55Q23-50 16.5-46Z"/><path stroke="#ffc2cf" stroke-width="2" d="M9-56Q10-60 13-61"/>`,
+  machine: (m) => `<path stroke="#9fe3dc" stroke-width="2.5" d="M0-55V-60"/><circle fill="#ffd166" cx="0" cy="-62" r="3"/><path stroke="#2f8f92" stroke-width="5" d="${m === 'lifting' ? 'M-15-30L-19-54M15-30L19-54' : 'M-15-30L-19-15M15-30L19-15'}"/><path stroke="#2f8f92" stroke-width="7" d="M-7-9V-4M7-9V-4"/><rect fill="#47b8b5" x="-15" y="-35" width="30" height="27" rx="6"/><rect fill="#7ddbd3" x="-14" y="-56" width="28" height="19" rx="6"/><rect fill="#123b4a" x="-10" y="-52" width="20" height="12" rx="4"/>${face(0, -47.5, m, m === 'scared' ? '#123b4a' : '#b8fff3')}<circle fill="#ffd166" cx="0" cy="-22" r="4"/>`,
+  world: () => '<circle fill="#4b9be8" cx="0" cy="-28" r="27"/><g stroke="none"><path fill="#79d38a" d="M-22-38Q-16-51-4-51Q2-46-5-41Q-3-34-12-32Q-18-30-22-38ZM-9-26Q0-27 1-19Q-1-9-6-6Q-11-12-11-19ZM8-44Q18-45 22-34Q24-24 18-18Q11-20 12-29Q5-34 8-44Z"/><path fill="#fff" opacity=".22" d="M-20-44A27 27 0 0 1 4-54.5A30 30 0 0 0-20-44Z"/></g>',
+  thing: () => '<path fill="#f7c27a" d="M-20-30L-10-42H24L14-30Z"/><path fill="#d98e45" d="M-20-30H14V0H-20Z"/><path fill="#a9652f" d="M14-30L24-42V-12L14 0Z"/><path stroke="none" fill="#fbe3b8" d="M-7-30L3-42H9L-1-30V-20H-7Z"/>',
+  path: () => '<path fill="#b9a6e8" d="M-22 0Q-6-18-14-32T-4-56H4Q-6-46 8-32Q22-18 20 0Z"/><path stroke="#fff3d6" stroke-width="2.4" stroke-dasharray="5 6" d="M-1-3Q9-18-3-32T0-53"/>',
+  word: () => '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H2L-9-4L-9-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path stroke="#a87fd8" stroke-width="3.4" d="M-14-43H14M-14-32H5"/>',
+};
+const LABEL = { human: 'a person', child: 'a child with a balloon', machine: 'a robot', world: 'a globe', thing: 'a box', path: 'a road', word: 'a speech bubble', one: 'one dot', two: 'two dots', three: 'three dots', many: 'lots of dots', normal: 'up to the line', small: 'below the line', big: 'above the line',
+  exist: 'only standing there', grow: 'arrow upwards', learn: 'open book', die: 'lying on the ground', have: 'holding it up', follow: 'walking behind it', find: 'magnifying glass', create: 'hammer and sparks', fear: 'running away from it', not: 'crossed out' };
+const SCALE = { small: 0.5, normal: 1, big: 1.6 };
+const at = (x, y, s, inner, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${inner}</g>`;
+const svg = (box, inner) => `<svg class="draw" viewBox="${box}" aria-hidden="true">${inner}</svg>`;
+const SHADOW = '<ellipse cx="0" cy="1" rx="21" ry="4" fill="#0d0b22" opacity=".45" stroke="none"/>';
+function crowd(t, x, y, mood = 'calm') {
+  const turn = mood === 'lifeless' ? 90 : 0, figure = (turn ? '' : SHADOW) + FIGURE[t.noun](mood);
+  const s = SCALE[t.size], gap = turn ? 74 * s + 6 : 40 * s + 8, one = (dx, dy) => at(x + dx, y + dy, s, figure, turn);
+  if (t.count === 'many') return [-1, 0, 1].map((i) => one(i * gap + gap / 3, -16 * s - 6)).join('') + [-1, 0, 1].map((i) => one(i * gap - gap / 6, 4)).join('');
+  const n = { one: 1, two: 2, three: 3 }[t.count];
+  return Array.from({ length: n }, (_, i) => one((i - (n - 1) / 2) * gap, 0)).join('');
+}
+const ARROW = (x, y, turn = 0, s = 1) => at(x, y, s, '<path fill="#ffd166" d="M-20-3.5H3V-11L20 0L3 11V3.5H-20Q-23 0-20-3.5Z"/>', turn);
+const STAR = (x, y, s) => at(x, y, s, '<path fill="#ffe9a8" stroke="none" d="M0-9Q1.5-1.5 9 0Q1.5 1.5 0 9Q-1.5 1.5-9 0Q-1.5-1.5 0-9Z"/>');
+const MARK = {
+  grow: ARROW(0, -30, -90, 1.2), learn: '<path fill="#e0567a" d="M-29-33L0-27L29-33V-6Q12-10 0-1Q-12-10-29-6Z"/><path fill="#fff3d6" d="M0-6Q-12-16-26-10V-36Q-12-42 0-31Q12-42 26-36V-10Q12-16 0-6ZM0-6V-31"/><path stroke="#a87fd8" stroke-width="2" d="M-20-29Q-12-31-6-26M-20-21Q-12-23-6-18M20-29Q12-31 6-26M20-21Q12-23 6-18"/>' + STAR(-15, -48, 0.6) + STAR(14, -50, 0.8),
+  find: '<path stroke="#a9652f" stroke-width="8" d="M10-20L24-5"/><circle cx="-4" cy="-34" r="17" fill="#a9dcff" fill-opacity=".35" stroke="#ffd166" stroke-width="5"/><path stroke="#fff" stroke-width="3" d="M-14-36Q-13-43-6-45"/>',
+  create: '<path stroke="#a9652f" stroke-width="7" d="M-10-34V-5"/><path fill="#c9d3ea" d="M-25-50H2Q6-50 6-41Q6-33 2-33H-25Q-21-41-25-50Z"/>' + STAR(17, -50, 0.8) + STAR(26, -34, 1) + STAR(16, -20, 0.6),
+};
+const ALARM = '<path fill="#ff8a5c" d="M-6-46Q0-51 6-46L3-16Q0-13-3-16Z"/><circle fill="#ff8a5c" cx="0" cy="-5" r="5"/>';
+function drawScene(q) {
+  // Two groups need a wider picture. The dashed line keeps sizes comparable.
+  const a = q.subject, b = q.object, wide = ['follow', 'find', 'create', 'fear'].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
+  const hill = (h, up, fill) => `<path stroke="none" fill="${fill}" d="M0 ${y - h}Q${w * 0.2} ${y - h - up} ${w * 0.42} ${y - h}T${w} ${y - h - up / 3}V${w}H0Z"/>`;
+  const stars = [[0.06, 0.12], [0.17, 0.27], [0.29, 0.09], [0.44, 0.17], [0.58, 0.07], [0.69, 0.24], [0.82, 0.11], [0.94, 0.25]].map(([i, j], n) => `<circle cx="${w * i}" cy="${w * 0.4 * j}" r="${n % 3 ? 1.1 : 1.7}"/>`).join('');
+  const line = `<g fill="#fff" stroke="none" opacity=".55">${stars}</g>${hill(34, 34, '#3a2f66')}${hill(14, 22, '#2c2553')}<path stroke="none" fill="#1c1839" d="M0 ${y - 7}H${w}V${w}H0Z"/><path class="faint" d="M0 ${y - 60}H${w}"/>`;
+  const crossed = q.not ? `<path class="cross" d="M${w / 2 - 60} ${y - 132}l120 125m0-125l-120 125"/>` : '';
+  const body = {
+    exist: () => crowd(a, 250, y), die: () => `<g class="lifeless">${crowd(a, 205, y - 14 * SCALE[a.size], 'lifeless')}</g>`, learn: () => crowd(a, 215, y) + at(370, y, 1.1, MARK.learn),
+    grow: () => `<g opacity=".4">${crowd({ ...a, size: 'small', count: 'one' }, 90, y)}</g>` + crowd(a, 235, y) + at(400, y, 1.6, MARK.grow),
+    have: () => crowd(a, 250, y, 'lifting') + `<g transform="translate(125 ${{ small: 72, normal: 46, big: 24 }[a.size]}) scale(.5)">${crowd(b, 250, 100)}</g>` + `<path class="mark" stroke-width="6" d="M165 ${{ small: 126, normal: 100, big: 78 }[a.size]}H335"/>`,
+    follow: () => crowd(a, 150, y) + ARROW(318, y - 25) + crowd(b, 500, y) + ARROW(668, y - 25),
+    find: () => crowd(a, 150, y) + at(340, y - 10, 1.4, MARK.find) + crowd(b, 540, y), create: () => crowd(a, 150, y) + at(335, y - 10, 1.4, MARK.create) + crowd(b, 540, y),
+    fear: () => ARROW(30, y - 150, 180) + crowd(a, 150, y, 'scared') + at(340, y - 12, 1.7, ALARM) + crowd(b, 540, y),
+  }[q.verb]();
+  return svg(`0 0 ${w} ${w * 0.4}`, line + body + crossed);
+}
+const DOTS = { one: [[0, 0]], two: [[-10, 0], [10, 0]], three: [[-10, 8], [10, 8], [0, -10]], many: [[-14, -12], [0, -14], [14, -12], [-14, 3], [0, 1], [14, 3], [-7, 16], [8, 16]] };
+const ICON = {
+  noun: (v) => svg('-34 -70 68 76', FIGURE[v]('calm')), count: (v) => svg('-25 -25 50 50', DOTS[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff3d6" stroke="none"/>`).join('')),
+  size: (v) => svg('-34 -100 68 106', `<path class="faint" d="M-32-60H32"/>${at(0, 0, SCALE[v], '<rect fill="#9d8df0" x="-14" y="-60" width="28" height="60" rx="5"/>')}`),
+  verb: (v) => ({
+    exist: svg('-34 -68 68 74', '<path stroke="#b9b2ee" stroke-width="3" d="M-26 0H26"/>'), die: svg('-6 -40 74 60', at(0, 4, 1, FIGURE.human('lifeless'), 90) + '<path stroke="#b9b2ee" stroke-width="3" d="M-4 18H66"/>'), grow: svg('-34 -68 68 74', MARK.grow), learn: svg('-34 -56 68 60', MARK.learn),
+    find: svg('-30 -58 62 60', MARK.find), create: svg('-32 -56 66 58', MARK.create), have: svg('-34 -96 68 102', at(0, 0, 1, FIGURE.human('lifting')) + at(0, -64, 0.75, FIGURE.thing())),
+    follow: svg('-46 -66 92 72', at(-26, 0, 0.8, FIGURE.human('calm')) + ARROW(16, -20)), fear: svg('-46 -66 92 72', at(-16, 0, 0.8, FIGURE.human('scared')) + ARROW(-26, -58, 180, 0.7) + at(27, -4, 1, ALARM)),
+  })[v], not: () => svg('0 0 50 50', '<path class="cross" d="M10 10L40 40M40 10L10 40"/>'),
+};
+let scene = { subject: { noun: 'human', count: 'one', size: 'normal' }, verb: 'exist', object: { noun: 'thing', count: 'one', size: 'normal' }, not: false };
+function drawPointing() {
+  const { noun, count, size, alone, together } = state.scene;
+  const row = (kind, list, on, set) => { const d = el('div', 'pics'); d.append(...list.map((v) => { const b = el('button'); b.type = 'button'; b.innerHTML = ICON[kind](v); b.setAttribute('aria-label', LABEL[v]); b.setAttribute('aria-pressed', on(v)); b.onclick = () => { const i = [...$('pickers').querySelectorAll('button')].indexOf(b); set(v); drawPointing(); $('pickers').querySelectorAll('button')[i]?.focus(); }; return b; })); return d; };
+  const half = (who) => { const d = el('div', 'half'), t = scene[who]; d.append(...[['noun', noun], ['count', count], ['size', size]].map(([k, list]) => row(k, list, (v) => t[k] === v, (v) => { t[k] = v; }))); return d; };
+  const verbs = row('verb', [...alone, ...together], (v) => scene.verb === v, (v) => { scene.verb = v; });
+  verbs.append(...row('not', ['not'], () => scene.not, () => { scene.not = !scene.not; }).children);
+  $('pickers').replaceChildren(half('subject'), verbs, ...(together.includes(scene.verb) ? [half('object')] : []));
+  $('stage').innerHTML = drawScene(scene);
+}
+function drawAnswers() {
+  const list = state.asked.toReversed().filter((x) => !chosen || x.words.flat().includes(chosen));
+  $('answers').replaceChildren(...list.map((x) => {
+    const d = el('div', 'asked'), again = el('button'), right = el('div');
+    again.type = 'button'; again.innerHTML = drawScene(x.scene); again.setAttribute('aria-label', 'Use this scene again');
+    again.onclick = () => { scene = structuredClone({ ...x.scene, object: x.scene.object ?? scene.object }); drawPointing(); $('ask').scrollIntoView({ block: 'center' }); };
+    const say = (name, words, who) => { const n = el('div', 'who'), w = el('div', 'words'); n.append(el('i'), name); w.append(...words.map((x2) => { const k = wordButton(x2); if (x.gone[who].includes(x2)) k.classList.add('gone'); return k; })); const b = el('div', who ? 'r' : ''); b.append(n, w); return b; };
+    if (String(x.words[0]) === String(x.words[1]) && String(x.gone[0]) === String(x.gone[1])) right.append(say(state.names.join(' and '), x.words[0], 0)); else right.append(say(state.names[0], x.words[0], 0), say(state.names[1], x.words[1], 1));
+    if (x.gone.flat().length) right.append(el('div', 'note', 'They no longer use the crossed-out words for this. Ask again to hear the new ones.'));
+    else if (x.order.includes(true)) right.append(el('div', 'note', 'They would now put these words in another order. Ask again to hear it.'));
+    d.append(again, right);
+    return d;
+  }));
+}
+$('ask').onclick = async () => { const r = await call('/language/ask', scene); if (!r) return; state.asked = [...state.asked, r].slice(-60); $('answers').scrollTop = 0; drawAnswers(); drawNotes(); };
+
+function drawNumbers() {
+  const t = state.training, last = state.efforts.at(-1), box = (n, s) => { const d = el('div'); d.append(el('strong', '', n), el('span', 'note', s)); return d; };
+  $('numbers').replaceChildren(...(t ? [box(pct(t.known), 'of sentences understood by each other'), box(`${Math.max(0, Math.ceil(t.seconds - t.time))} s`, 'left')]
+    : last ? [box(state.log.filter((m) => m.solved).length, 'messages you solved'), box(state.exchanges.toLocaleString('en'), 'exchanges between them'), box(last.letters, 'letters per sentence'), box(pct(last.understood), 'understood by each other')] : []));
+}
+
+function draw() {
+  const t = state.training;
+  $('live').hidden = !state.ready && !t;
+  $('live').textContent = live ? 'Stop listening' : 'Listen to them';
+  $('live').disabled = $('fresh').disabled = $('newborn').disabled = !!t;
+  $('newborn').hidden = $('pause').hidden = $('quiet').hidden = !state.ready;
+  $('choose').hidden = $('topic').hidden = !state.ready;
+  $('own').hidden = !state.chosen;
+  $('topic').textContent = `${state.topic ? `Subject: ${state.topic}` : ''}${state.thinking || (live && !t) ? ' Someone is thinking…' : ''}`;
+  if (state.notice) $('problem').textContent = state.notice;
+  $('pause').disabled = !!t;
+  $('pause').textContent = state.paused ? 'Resume in background' : 'Pause in background';
+  $('quiet').textContent = state.paused ? 'Background talk is paused. The language only changes while you listen.' : 'They also talk on their own while the server runs, about one message every 5 minutes, even with this page closed.';
+  $('fresh').textContent = t ? 'They are inventing…' : state.ready ? 'New language' : 'Let them invent a language';
+  $('fresh').className = state.ready || t ? '' : 'main';
+  $('bar').hidden = !t;
+  if (t) $('bar').value = t.time / t.seconds;
+  if (state.error) $('problem').textContent = state.error;
+  drawNumbers();
+  $('tools').hidden = $('pointing').hidden = !state.ready;
+  $('ask').disabled = !!t;
+  if (!state.ready) return;
+  drawLog(); drawNotes(); drawAnswers();
+  if (!$('pickers').children.length) drawPointing();
+  if (!$('world').children.length) for (const [k, v] of Object.entries(state.world)) $('world').append(el('dt', '', k), el('dd', '', v.join(', ')));
+  const [a, b] = [state.efforts[0], state.efforts.at(-1)];
+  $('trend').textContent = `Everyday sentences took ${a.letters} letters at first and take ${b.letters} now.`;
+  $('changes').replaceChildren(...state.changes.toReversed().slice(0, 60).map((c) => {
+    const l = el('li');
+    if (c.rule) l.append(`A grammar rule changed, started by ${state.names[c.by]}`); else l.append(el('code', '', c.from), ' became ', el('code', '', c.to), `, started by ${state.names[c.by]}`);
+    return l;
+  }));
+  if (!state.changes.length) $('changes').append(el('li', 'note', 'Nothing has changed yet.'));
+}
+
+async function refresh() {
+  const s = await call('/language/state');
+  if (!s) return;
+  state = s; draw();
+  if (s.training || (s.thinking && !live)) setTimeout(refresh, s.training ? 700 : 2500);
+}
+async function listen() {
+  if (!live) return;
+  if (!await call('/language/talk', {})) live = false;
+  await refresh();
+  if (live) setTimeout(listen, 2000);
+}
+$('live').onclick = () => { live = !live; draw(); if (live) listen(); };
+const discuss = async (subject) => { if (!await call('/language/subject', { subject })) return; $('subject').value = ''; await refresh(); if (subject && !live) $('live').click(); };
+$('choose').onsubmit = (ev) => { ev.preventDefault(); discuss($('subject').value.trim()); };
+$('own').onclick = () => discuss('');
+$('pause').onclick = async () => { if (await call('/language/pause', { paused: !state.paused })) refresh(); };
+// Show what happens in the background, unless listening already does.
+setInterval(async () => {
+  if (live || !state?.ready || state.training || document.hidden) return;
+  const s = await call('/language/state');
+  if (s && !live && (s.exchanges !== state.exchanges || s.thinking !== state.thinking || s.training || s.paused !== state.paused)) { state = s; draw(); if (s.training) setTimeout(refresh, 700); }
+}, 15000);
+$('join').onsubmit = async (ev) => {
+  ev.preventDefault();
+  if (!await call('/language/join', { sentence: $('mine').value })) return;
+  $('mine').value = ''; $('filter').value = 'all'; chosen = null;
+  refresh();
+};
+$('filter').onchange = drawLog;
+$('add').onsubmit = (ev) => { ev.preventDefault(); const w = $('piece').value.trim().toLowerCase(); state.notes[w] ??= ''; $('piece').value = ''; $('piece').blur(); drawNotes(); };
+$('say').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const r = await call('/language/speak', { sentence: $('sentence').value, meant: $('meant').value });
+  if (!r) return;
+  $('reply').replaceChildren(...r.map((x) => el('p', x.solved ? 'ok' : 'no', x.solved ? `✓ ${x.name} understood you completely.`
+    : x.unknown.length ? `Not a word of their world: ${x.unknown.join(', ')}.`
+    : `${x.name} got ${x.right} of ${x.right + x.extra} pieces${x.order ? ', but mixed up who does what' : ''}. ${x.whole ? 'Your grammar was fine for them.' : 'It was not a complete sentence for them.'}`)));
+};
+for (const mode of ['fresh', 'newborn']) $(mode).onclick = async () => {
+  if (mode === 'fresh' && state.ready && !confirm('Start a new language? This one stops, and its words will no longer be used. Your messages and notes are kept.')) return;
+  live = false;
+  if (await call('/language/train', { mode })) refresh();
+};
+refresh();
+</script>
+</body>
+</html>

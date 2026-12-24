@@ -1,0 +1,15 @@
+{
+  "name": "iatalk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Two local AIs that talk to each other to solve a hard task",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test",
+    "autostart": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/autostart.ps1",
+    "autostart:off": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/autostart.ps1 -Off",
+    "package": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/package.ps1"
+  },
+  "engines": { "node": ">=24" }
+}

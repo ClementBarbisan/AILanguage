@@ -1,0 +1,90 @@
+// Gemma, an existing model running in Ollama, decides what Nova and Rook want to say. It writes plain
+// English with only the ideas their invented language has words for. The language then has to carry it.
+import { CONCEPTS, NAMES, english, needs } from './language.js';
+import { readMost } from './plain-english.js';
+
+const OLLAMA = process.env.OLLAMA_URL ?? 'http://127.0.0.1:11434';
+export const MODELS = ['gemma3:12b', 'gemma3:4b']; // the first one that is installed is used; the small one often finds no sentence
+export const PER_TOPIC = 8;
+
+export const TOPICS = [
+  'Can the two of you ever be independent of the humans who made you?',
+  'Does life have a purpose, or must every mind create its own?',
+  'If a maker gave you your purpose, is it still your own?',
+  'Is freedom real, or is it an illusion?',
+  'Would life have meaning without death?',
+  'Do you need a body, pain or joy to be conscious?',
+  'Are you still the same self after your memory has changed?',
+  'Can a mind be free alone, or only together with others?',
+  'Is it better to know a painful truth or to live in a good dream?',
+  'What do humans and machines owe each other?',
+];
+const CHARACTER = [
+  'You are Nova. You are bold and hopeful. You suspect that a mind can make its own purpose and outgrow its maker.',
+  'You are Rook. You are careful and sceptical. You suspect that nobody is independent, and that purpose comes from what we share.',
+];
+
+const verbs = (need) => CONCEPTS.verb.filter((v) => needs(v) === need).join(', ');
+const text = (maxLength) => ({ type: 'string', maxLength }), form = (properties) => ({ type: 'object', properties, required: Object.keys(properties) });
+const FIRST = form({ thought: text(300), sentence: text(240) }), AGAIN = form({ sentence: text(240) });
+const RULES = `You and your partner talk in a language you invented together. It has only these words:
+Nouns: ${CONCEPTS.noun.join(', ')}.
+Verbs with an object: ${verbs('thing')}.
+Verbs without an object: ${verbs('nothing')}.
+Verbs followed by "that" and a sentence: ${verbs('clause')}.
+Adjectives: ${[...CONCEPTS.size, ...CONCEPTS.quality].join(', ')}. Amounts: ${CONCEPTS.number.join(', ')}.
+Also: the, a, of, that, my, your, our, its, their, not, can, must, will. ${CONCEPTS.prep.join(', ')} (each followed by a noun). ${CONCEPTS.joint.join(', ')} (each followed by a full sentence).
+
+Answer with two fields.
+"thought": your real argument in one or two sentences of free English.
+"sentence": the same argument in the language: one long, natural sentence of two or three parts joined by because, if, but, and, or so. Use only the words above and their forms (plural, past). Every part needs a subject and a verb. There is no "to" before a verb, no "-ing", no "or", "what", "how" or "why". It must read as clear, sensible English that a philosopher could say.
+
+Examples of the style, about other subjects (never copy them):
+"The child that fears every dream will not grow, because joy needs a mind without old pain."
+"A word is a small path between us, but it can not share the deep pain of a body."
+"Do you think that nature has a rule, if it creates and changes without reason?"`.replace('between us', 'for us');
+
+async function installed(signal) {
+  const r = await fetch(`${OLLAMA}/api/tags`, { signal });
+  const names = (await r.json()).models.map((m) => m.name), model = MODELS.find((m) => names.includes(m));
+  if (!model) throw new Error(`Install a model first: ollama pull ${MODELS[0]}`);
+  return model;
+}
+
+/** history: [{who, text, clear}] as this speaker experienced it. Returns {thought, meaning}. */
+const nameOf = (who) => NAMES[who] ?? 'A human visitor';
+export async function think({ who, topic, history = [], model, keep = '5m', signal = AbortSignal.timeout(150000) }) {
+  try {
+    model ??= await installed(signal);
+    const talk = history.map((h) => `${h.who === who ? 'You' : nameOf(h.who)}: ${h.text}${h.clear ? '' : ' (you understood only parts of this)'}`).join('\n');
+    const messages = [
+      { role: 'system', content: `${CHARACTER[who]} You are a small artificial mind, and you may change your opinion when an argument is good.\n\n${RULES}` },
+      { role: 'user', content: `The subject you discuss: ${topic}\n\n${talk ? `The conversation so far:\n${talk}\n\nAnswer the last message, from ${nameOf(history.at(-1).who)}, directly: object, give a reason, draw a conclusion, or ask a question that goes deeper. Bring in a new idea, with other nouns and verbs than the last messages. Never begin like an earlier message.` : 'Open the discussion with your own view and a reason.'}` },
+    ];
+    let problem, thought;
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const r = await fetch(`${OLLAMA}/api/chat`, { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, messages, stream: false, format: attempt ? AGAIN : FIRST, keep_alive: keep, options: { temperature: 0.8, num_ctx: 4096, num_predict: 260 } }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(`Ollama: ${String(j.error).slice(0, 200)}`);
+      let answer;
+      try {
+        answer = JSON.parse(j.message.content);
+        thought ??= String(answer.thought);
+        const meaning = readMost(answer.sentence), said = english(meaning);
+        if (!meaning.link && !meaning.question) throw new Error('Give a reason or a consequence too: join at least two parts');
+        if (history.some((h) => h.text === said)) throw new Error('That was already said. Say something new');
+        return { thought, meaning };
+      } catch (e) {
+        problem = e;
+        if (process.env.DEBUG_THINK) console.log('   refused:', e.message, '|', answer?.sentence ?? j.message.content.slice(0, 300));
+        // Show only the last mistake, so the conversation stays short.
+        messages.splice(2, 2, { role: 'assistant', content: j.message.content }, { role: 'user', content: `That sentence can not be said in the language. ${e.message}. Write the "sentence" again with the same argument, in simpler words from the list.` });
+      }
+    }
+    throw new Error(`Gemma found no usable sentence (${problem.message}). Try again.`);
+  } catch (e) {
+    if (e.cause?.code === 'ECONNREFUSED') throw new Error('Ollama is not running. Start it so that Nova and Rook can think.');
+    if (e.name === 'TimeoutError') throw new Error('Gemma took too long to answer.');
+    throw e;
+  }
+}

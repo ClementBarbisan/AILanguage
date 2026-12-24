@@ -1,5 +1,5 @@
 // What the pair keeps between conversations. The models are not retrained: they learn by
-// rereading this memory at every turn, and they rewrite it at the end of each conversation.
+// rereading this memory at every turn, and they rewrite it every few turns.
 import fs from 'node:fs';
 
 const EMPTY = () => ({ conversations: 0, signs: [], lessons: { routes: [], own: [] }, ideas: {}, toolbox: [], scores: [] });

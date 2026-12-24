@@ -70,7 +70,6 @@ pre { margin: 6px 0 0; padding: 12px; max-height: 420px; overflow: auto; border-
     </label>
     <label>Nova, the explorer <select id="m0"></select></label>
     <label>Rook, the critic <select id="m1"></select></label>
-    <label>Turns <input id="turns" type="number" min="2" max="60" value="14" required></label>
     <button class="main" id="go">Start the conversation</button>
     <button type="button" id="stop" hidden>Stop</button>
     <p id="problem" role="alert"></p>
@@ -91,7 +90,7 @@ pre { margin: 6px 0 0; padding: 12px; max-height: 420px; overflow: auto; border-
     <button type="button" id="forget" hidden>Clear their memory</button>
   </section>
 </aside>
-<main id="scroll"><div id="chat"><p class="empty">Press Start and two AIs on this computer will work on the task together.</p></div></main>
+<main id="scroll"><div id="chat"><p class="empty">Press Start and two AIs on this computer will work on the task together until you press Stop.</p></div></main>
 <script>
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -151,7 +150,7 @@ async function showMemory() {
     const m = await (await fetch('/memory')).json(), box = $('memory');
     const list = (title, items) => { if (!items.length) return; const u = el('ul'); u.append(...items.map((t) => el('li', '', t))); box.append(el('strong', '', title), u); };
     box.replaceChildren();
-    list('Results on maps they never saw', m.scores.slice(-8).map((x, i, a) => `Conversation ${m.scores.length - a.length + i + 1}: ${x.hidden == null ? 'failed' : vsBase(x.hidden)}`));
+    list('Results on maps they never saw', m.scores.slice(-8).map((x, i, a) => `Test ${m.scores.length - a.length + i + 1}: ${x.hidden == null ? 'failed' : vsBase(x.hidden)}`));
     list('Their signs', m.signs.map((x) => `${x.sign} = ${x.meaning} (used ${x.uses} times${x.before.length ? `, earlier: ${x.before.join('; ')}` : ''})`));
     list('Lessons on delivery routing', m.lessons.routes);
     list('Lessons on other tasks', m.lessons.own);
@@ -164,7 +163,7 @@ async function showMemory() {
 const vsBase = (g) => `${Math.abs(g).toFixed(1)}% ${g >= 0 ? 'shorter' : 'longer'}`;
 
 const on = {
-  reset() { $('chat').replaceChildren(el('p', 'empty', 'Press Start and two AIs on this computer will work on the task together.')); $('score').hidden = true; msgs = {}; maps = null; running(false); },
+  reset() { $('chat').replaceChildren(el('p', 'empty', 'Press Start and two AIs on this computer will work on the task together until you press Stop.')); $('score').hidden = true; msgs = {}; maps = null; running(false); },
   start(e) {
     ais = e.ais; custom = !!e.custom; running(true);
     $('score').hidden = custom; $('mapBox').hidden = true; $('gain').textContent = 'None yet'; $('gainNote').textContent = 'No step has been accepted.';
@@ -183,6 +182,9 @@ const on = {
     body.append(el('div', 'text', 'Thinking…'));
     box.append(who, body); $('chat').append(box);
     msgs[e.turn] = { box, body, raw: '' };
+    // They never stop, so old messages leave the page. The first element is the task.
+    delete msgs[e.turn - 100];
+    while ($('chat').children.length > 100) $('chat').children[1].remove();
   },
   text(e) { const m = msgs[e.turn]; m.raw += e.t; if (!m.due) m.due = requestAnimationFrame(() => { m.due = 0; stick(() => render(m, !m.done)); }); },
   verdict(e) {
@@ -195,19 +197,19 @@ const on = {
     m.box.append(el('div', 'verdict ' + cls, text));
     if (e.accepted) showGain(e);
   },
-  done(e) {
-    running(false);
+  round(e) {
     const f = el('section', 'final');
-    if (e.failed) f.append(el('h3', '', 'No working solution'), el('div', '', 'No step passed the referee. Try more turns or a larger model.'));
-    else if (custom) f.append(el('h3', '', 'Final shared answer'), el('div', 'text', e.answer || 'They did not write a shared answer.'), el('p', 'note', 'Nothing checks answers to your own tasks automatically, so verify the important facts.'));
+    if (e.failed) f.append(el('h3', '', 'No working solution yet'), el('div', '', 'No step has passed the referee so far. They keep trying. If this goes on, try a larger model.'));
+    else if (custom) f.append(el('h3', '', 'Shared answer so far'), el('div', 'text', e.answer || 'They did not write a shared answer.'), el('p', 'note', 'Nothing checks answers to your own tasks automatically, so verify the important facts.'));
     else {
-      f.append(el('h3', '', `Final result: ${vsBase(e.gain)} than the baseline`),
+      f.append(el('h3', '', `Result so far: ${vsBase(e.gain)} than the baseline`),
         el('p', '', e.hidden.error ? `On 4 new maps they never saw, the program failed: ${e.hidden.error}` : `On 4 new maps they never saw: ${vsBase(e.hidden.gain)}.`),
         codeBox(`Show the full program (${e.steps} accepted steps)`, e.code, false));
+      showGain(e);
     }
     const signs = e.language, used = signs.filter((x) => x.now);
     f.append(el('p', 'note', !signs.length ? 'How they talked: plain words only. They were free to invent signs and chose not to.'
-      : `How they talked: they know ${signs.length} signs of their own and used ${used.length} of them in this conversation.`));
+      : `How they talked: they know ${signs.length} signs of their own and used ${used.length} of them since the last look back.`));
     if (e.lessons.length) { const u = el('ul'); u.append(...e.lessons.map((t) => el('li', '', t))); f.append(el('h3', '', 'What they will remember'), u); }
     signNotes(f, e.signs);
     setTimeout(showMemory, 500);
@@ -234,9 +236,8 @@ async function post(url, data = {}) {
 $('kind').onchange = () => {
   const own = $('kind').value === 'own';
   $('ownBox').hidden = !own; $('own').required = own;
-  $('turns').value = own ? 6 : 14;
 };
-$('form').onsubmit = (ev) => { ev.preventDefault(); post('/start', { mode: $('kind').value, task: $('own').value, models: [$('m0').value, $('m1').value], turns: Number($('turns').value) }); };
+$('form').onsubmit = (ev) => { ev.preventDefault(); post('/start', { mode: $('kind').value, task: $('own').value, models: [$('m0').value, $('m1').value] }); };
 $('forget').onclick = async () => { if (confirm('Clear their signs, lessons and working code? This cannot be undone.')) { await post('/forget'); showMemory(); } };
 showMemory();
 $('stop').onclick = () => post('/stop');

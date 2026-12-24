@@ -11,7 +11,8 @@ const memory = new Memory(new URL('./memory.json', import.meta.url));
 const language = new LanguageStore(new URL('./language-data.json', import.meta.url));
 fs.mkdirSync(RUNS, { recursive: true });
 
-let events = [];        // everything a page needs to redraw the current conversation
+let events = [];        // what a page needs to redraw the current conversation: its start and the last rounds
+let unsaved = 0;        // index of the first event that is not in runs/ yet
 let controller = null;  // set while a conversation is running
 const pages = new Set();
 
@@ -22,19 +23,37 @@ function emit(event) {
   for (const res of pages) res.write(`data: ${JSON.stringify(event)}\n\n`);
 }
 
-async function start({ task, models, turns }) {
+/** Writes what was said since the last save to its own file in runs/. */
+function saveRun() {
+  const part = events.slice(unsaved);
+  if (unsaved) part.unshift(events[0]);
+  fs.writeFileSync(new URL(`${new Date().toISOString().replace(/[:.]/g, '-')}.json`, RUNS), JSON.stringify(part, null, 1));
+  unsaved = events.length;
+}
+
+/** The conversation has no end, so each round is saved and only the last one stays in memory. */
+function onEvent(event) {
+  emit(event);
+  if (event.type !== 'round') return;
+  const before = unsaved;
+  saveRun();
+  if (before > 1) events.splice(1, before - 1);
+  unsaved = events.length;
+}
+
+async function start({ task, models }) {
   const own = controller = new AbortController();
   events = [];
+  unsaved = 0;
   for (const res of pages) res.write('data: {"type":"reset"}\n\n');
   try {
-    await converse({ task, models, turns, signal: own.signal, emit, memory });
+    await converse({ task, models, signal: own.signal, emit: onEvent, memory });
   } catch (e) {
     emit(own.signal.aborted ? { type: 'stopped' }
       : { type: 'error', message: e.cause?.code === 'ECONNREFUSED' ? 'Ollama is not running. Start it, then try again.' : e.message });
   } finally {
     controller = null;
-    const name = `${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
-    fs.writeFileSync(new URL(name, RUNS), JSON.stringify(events, null, 1));
+    saveRun();
   }
 }
 
@@ -81,20 +100,19 @@ const server = http.createServer(async (req, res) => {
     if (route === 'POST /language/speak') { const { sentence, meant } = await body(req); return json(res, 200, language.speak(sentence, meant)); }
     if (route === 'POST /language/note') { const { word, note } = await body(req); language.note(word, note); return json(res, 200, {}); }
     if (route === 'POST /start') {
-      const { mode = 'routes', task = '', models, turns } = await body(req);
+      const { mode = 'routes', task = '', models } = await body(req);
       if (controller) return json(res, 409, { error: 'A conversation is already running.' });
       if (!['routes', 'own'].includes(mode)) return json(res, 400, { error: 'Unknown task.' });
       if (mode === 'own' && !String(task).trim()) return json(res, 400, { error: 'Describe your task first.' });
       const known = await listModels();
       if (!Array.isArray(models) || models.length !== 2 || !models.every((m) => known.includes(m))) return json(res, 400, { error: 'Choose two installed models.' });
-      if (!Number.isInteger(turns) || turns < 2 || turns > 60) return json(res, 400, { error: 'Turns must be between 2 and 60.' });
       if (controller) return json(res, 409, { error: 'A conversation is already running.' });
-      start({ task: mode === 'own' ? String(task).trim() : '', models, turns });
+      start({ task: mode === 'own' ? String(task).trim() : '', models });
       return json(res, 202, {});
     }
     if (route === 'GET /memory') return json(res, 200, memory.data);
     if (route === 'POST /forget') {
-      if (controller) return json(res, 409, { error: 'Wait until the conversation has ended.' });
+      if (controller) return json(res, 409, { error: 'Stop the conversation first.' });
       memory.forget();
       return json(res, 200, {});
     }

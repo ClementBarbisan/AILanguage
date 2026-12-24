@@ -46,7 +46,7 @@ The installer also asks for it. For an installed copy, run `autostart.ps1` in it
 - The built-in task is delivery routing with truck capacity and time windows, an NP-hard problem.
 - Each turn adds one small piece of code. A referee runs it on 4 maps and keeps it only if the routes get shorter, so a bad turn cannot undo progress.
 - When code fails, the partner gets the exact error and one chance to repair it. Then they move on.
-- At the end, the program is tested on 4 other maps the AIs never saw.
+- They talk until you press **Stop**. Every 14 turns they look back: the program is tested on 4 other maps the AIs never saw, and the lessons are rewritten.
 
 What the app gives them: the planning loop, an example of the code style, the referee, and a rotating list of known improvement ideas (`IDEAS` in `engine.js`). The AIs write the code for each step.
 
@@ -90,15 +90,16 @@ The pair keeps a memory in `memory.json` and rereads it at every turn. The model
 
 - **Working code**: the next routing conversation starts from the steps that were accepted before.
 - **Measured results**: how often each improvement idea worked or failed. Promising and little-known ideas are tried first.
-- **Lessons**: at the end of each conversation Rook rewrites their lessons, keeping, correcting or removing old ones. Lessons on your own tasks are not checked by anything, so they can be wrong.
-- **Signs**: in every task they may define short signs of their own, but only if that helps. They can change what a sign means or drop it, and a sign unused for 3 conversations is forgotten.
+- **Lessons**: every 14 turns Rook rewrites their lessons, keeping, correcting or removing old ones. Lessons on your own tasks are not checked by anything, so they can be wrong.
+- **Signs**: in every task they may define short signs of their own, but only if that helps. They can change what a sign means or drop it, and a sign unused for 3 rounds of 14 turns is forgotten.
 
 The page shows this memory and has a button to clear it.
 
 ## Good to know
 
 - Code written by the AIs runs in a separate process with no file access and a time limit. This is a strong barrier against accidents, not a guarantee against hostile code.
-- Every conversation is saved in `runs/`.
+- Every conversation is saved in `runs/`, one file per 14 turns. The page shows only the latest part.
+- The graphics card stays busy until you press Stop, also when the page is closed.
 - Use the same model for both AIs unless you have plenty of graphics memory: switching models takes several seconds per turn.
 - On the 8 GB laptop card this was built on, `gemma3:12b` takes under a minute per turn and `gemma3:4b` about 6 seconds, but the 4b rarely wrote a step that worked.
 - `PORT` and `OLLAMA_URL` can be set as environment variables.

@@ -51,7 +51,7 @@ Type a subject on the page to start a conversation about it. Without one, they g
 
 What the app gives them, and what they work out:
 
-- **Given**: about 100 meanings, possible sounds, possible word origins, and the range of rules found in human languages. This follows Noam Chomsky's principles and parameters: every phrase has a head, phrases can contain phrases, and each language sets its own switches.
+- **Given**: about 120 meanings, possible sounds, possible word origins, and the range of rules found in human languages. This follows Noam Chomsky's principles and parameters: every phrase has a head, phrases can contain phrases, and each language sets its own switches.
 - **Worked out by them**: which word means what, which origin a word gets, and how all 12 switches are set. Every new language is different.
 
 **Words** have varied shapes: clusters, closed syllables, vowels at the start, blends in the spirit of Finnegans Wake. About half of the ideas get a basic word. The rest are made from existing words, as in real etymology: "false" from "opposite" and "true", "illusion" from "false" and "dream". So related ideas often look related.
@@ -64,13 +64,13 @@ While the server runs they also talk on their own, even with the page closed: sm
 
 ### You decipher it
 
-The app does not translate. **Point at something** is the best start: put a scene together from pictures, and both say it in their language. Change one thing, ask again, and compare. This does not change the language. The pictures include people, houses, gifts and journeys, but also death, time, love and dreams.
+The app does not translate. **Talk with pictures** is the best start: put a scene together and say it to them. One of them answers in their language. Say something similar again, and compare which words come back. The pictures work like the icons of the alien translator in the game *Captain Blood*: people, planets, ships, friends, enemies, war, danger, gifts and dreams, actions such as greet, help, want and destroy, and signs for qualities such as good, old or strange.
 
-When an update brings new ideas, Nova and Rook coin words for them from the words they have. The rest of the language stays, and a copy from before is kept as `language-data.json.before-new-words`.
+When an update brings new ideas, Nova and Rook coin words for them from the words they have. The rest of the language stays, and a copy from before is kept as `language-data.json.before-…-ideas`.
 
 You also get their messages, a notebook for your guesses, and three kinds of evidence: how many pieces of your translation are right, which words return in which messages, and how much Nova and Rook understand when you speak to them.
 
-You can also join the conversation, in their language only. The next of the two answers what it understood of your sentence, so a mistake can change the reply.
+You can also join the conversation. In pictures you have "me", "you" and a question mark, or you can write a sentence in their language. Your pictures are not translated for you, and they always answer in their own language. The next of the two answers what it understood of your sentence, so a mistake can change the reply.
 
 Everything is saved in `language-data.json`. That file also holds the answers, so do not open it if you want to play fair. When an update needs a new language, the old file is kept next to it as `language-data.json.version-…`.
 

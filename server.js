@@ -30,8 +30,8 @@ const server = http.createServer(async (req, res) => {
     if (route === 'GET /language/state') return json(res, 200, language.state());
     if (route === 'POST /language/train') { const { mode } = await body(req); language.train(mode); return json(res, 202, {}); }
     if (route === 'POST /language/talk') { await language.talk(); return json(res, 200, {}); }
-    if (route === 'POST /language/ask') return json(res, 200, language.ask(await body(req)));
     if (route === 'POST /language/join') { language.join((await body(req)).sentence); language.answer(); return json(res, 200, {}); }
+    if (route === 'POST /language/send') { language.send(await body(req)); language.answer(); return json(res, 200, {}); }
     if (route === 'POST /language/subject') { language.choose((await body(req)).subject); return json(res, 200, {}); }
     if (route === 'POST /language/pause') { language.pause((await body(req)).paused); return json(res, 200, {}); }
     if (route === 'POST /language/test') { const { id, text } = await body(req); return json(res, 200, language.test(id, text)); }

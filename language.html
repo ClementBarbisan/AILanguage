@@ -45,23 +45,31 @@ table { border-collapse: collapse; width: 100%; } th, td { text-align: left; pad
 th { font-size: 13px; color: var(--soft); font-weight: 600; } td input { width: 100%; padding: 5px 8px; } td .word { font-size: 15px; }
 dl { margin: 0; } dt { font-weight: 600; font-size: 13px; margin-top: 8px; } dd { margin: 0; color: var(--soft); font-size: 14px; }
 ul { margin: 0; padding-left: 18px; max-height: 200px; overflow-y: auto; } li { font-size: 14px; } code { font: 600 14px ui-monospace, Consolas, monospace; }
-.point { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.pics { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
-.pics button { width: 50px; height: 50px; padding: 3px; }
-.pics svg, .stage svg, .asked svg { display: block; width: 100%; height: 100%; } 
-/* The pictures are small night illustrations. Their colours stay the same in light and dark mode. */
-svg.draw { fill: none; stroke: #17152f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.draw .mark { stroke: #ffd166; stroke-width: 4; } .draw .cross { stroke: #ff5d6c; stroke-width: 9; } .draw .faint { stroke: #b9b2ee; stroke-width: 1.5; stroke-dasharray: 3 7; opacity: .5; }
-.draw .unseen { filter: grayscale(1) brightness(2.2); opacity: .28; }
-.draw .lifeless { filter: grayscale(.8) brightness(.8); }
-.stage, .asked > button { background: linear-gradient(#15173a, #33295f 65%, #6a4377); overflow: hidden; }
-.stage { border-radius: 12px; aspect-ratio: 5 / 2; margin-bottom: 10px; } .pics button { background: linear-gradient(#1e1f49, #3b2f68); border-color: transparent; }
-.pics button:hover { border-color: #b9b2ee; } .pics button[aria-pressed="true"] { border-color: #ffd166; box-shadow: 0 0 0 1px #ffd166; }
-.word.gone { text-decoration: line-through; text-decoration-color: var(--b); text-decoration-thickness: 2px; } .word.gone small { text-decoration: none; }
+.point { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.pics { display: flex; flex-wrap: wrap; gap: 6px; }
+.pics button { width: 64px; padding: 4px; } .pics button svg { height: 54px; }
+#slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+#slots button { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 0 10px; align-items: center; text-align: left; padding: 6px 8px; font-weight: 600; line-height: 1.25; }
+#slots button > span { grid-row: span 2; height: 48px; border-radius: 4px; background: linear-gradient(#1f262e, #343e49); } #slots svg { display: block; width: 100%; height: 100%; }
+#slots small { font-weight: 400; font-size: 12px; color: var(--soft); align-self: end; } #slots div { display: flex; gap: 4px; min-height: 26px; align-self: start; font-size: 13px; }
+#slots i { width: 26px; height: 26px; border-radius: 3px; background: linear-gradient(#1f262e, #343e49); }
+#slots button[aria-pressed="true"] { border-color: #b8933f; box-shadow: 0 0 0 1px #b8933f; }
+#extras button { padding: 7px 12px; } #extras button[aria-pressed="true"] { border-color: #b8933f; box-shadow: 0 0 0 1px #b8933f; }
+#pickers { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; } #pickers h3 { font-size: 15px; margin: 0 0 10px; }
+#pickers .groups { display: flex; flex-wrap: wrap; gap: 12px 20px; } #pickers .groups h4 { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: var(--soft); }
+.pics svg, .stage svg, .sent svg { display: block; width: 100%; height: 100%; } 
+/* The pictures keep their colours in light and dark mode. */
+svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: round; }
+.draw .mark { stroke: #a08a5c; stroke-width: 3; } .draw .cross { stroke: #a83a35; stroke-width: 6; opacity: .9; } .draw .faint { stroke: #b4bfca; stroke-width: 1.2; stroke-dasharray: 3 7; opacity: .45; }
+.draw .unseen { filter: grayscale(1) brightness(1.6); opacity: .22; }
+.draw .lifeless { filter: grayscale(.8) brightness(.75); }
+.stage, .sent { background: linear-gradient(#0f141b, #28323d 65%, #59626b); overflow: hidden; }
+.stage { border-radius: 6px; aspect-ratio: 5 / 2; margin-bottom: 10px; } .pics button { background: linear-gradient(#1f262e, #343e49); border-color: transparent; border-radius: 4px; }
+.pics button:hover { border-color: #8d99a5; } .pics button[aria-pressed="true"] { border-color: #d9bd7f; box-shadow: 0 0 0 1px #d9bd7f; }
+.sent { display: block; padding: 0; border: 0; border-radius: 4px; width: 170px; aspect-ratio: 5 / 2; flex: none; } #exchange .msg:first-child { border-top: 0; padding-top: 0; }
 .half { border-left: 3px solid var(--line); padding-left: 12px; margin-bottom: 10px; }
-#answers { max-height: 420px; overflow-y: auto; margin-top: 16px; } .asked { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; align-items: center; border-top: 1px solid var(--line); padding: 10px 0; }
-.asked > button { padding: 0; border: 0; aspect-ratio: 5 / 2; }
-@media (max-width: 860px) { .point { grid-template-columns: minmax(0, 1fr); } .asked { grid-template-columns: 110px minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 860px) { .point { grid-template-columns: minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) { #slots button { grid-template-columns: minmax(0, 1fr); } #slots button > span { grid-row: auto; width: 48px; } }
 </style>
 </head>
 <body>
@@ -88,16 +96,17 @@ svg.draw { fill: none; stroke: #17152f; stroke-width: 1.6; stroke-linecap: round
   </section>
 
   <section id="pointing" hidden>
-    <h2>Point at something</h2>
-    <p class="note">Put a scene together and ask what they call it. Then change one thing and ask again: what changed in their sentence? The dashed line shows normal height.</p>
+    <h2>Talk with pictures</h2>
+    <p class="note">Build a message from three parts and say it to them. One of them answers in their own language. Then say something similar: which words come back?</p>
     <div class="point">
-      <div id="pickers"></div>
       <div>
         <div class="stage" id="stage"></div>
-        <button class="main" id="ask">What do you call this?</button>
+        <div id="slots"></div>
+        <div class="row"><button class="main" id="send">Say this to them</button><span id="extras" class="row"></span></div>
       </div>
+      <div id="exchange" role="status"></div>
     </div>
-    <div id="answers"></div>
+    <div id="pickers"></div>
   </section>
 
   <div class="cols" id="tools" hidden>
@@ -161,7 +170,7 @@ function wordButton(w) {
   const b = el('button', 'word' + (w === chosen ? ' on' : ''), w);
   b.type = 'button';
   b.append(el('small', '', state.notes[w] ?? ''));
-  b.onclick = () => { chosen = chosen === w ? null : w; drawLog(); drawNotes(); drawAnswers(); };
+  b.onclick = () => { chosen = chosen === w ? null : w; drawLog(); drawNotes(); };
   return b;
 }
 
@@ -183,7 +192,7 @@ function drawLog() {
     const d = el('div', 'msg' + ['', ' r', ' h'][m.who]), who = el('div', 'who'), words = el('div', 'words');
     if (m.who === 2) {
       const got = m.whole.map((x, i) => `${state.names[i]} understood ${x ? 'a complete sentence' : 'only parts'}`).join(', ');
-      who.append(el('i'), 'You', el('span', '', got)); words.append(...m.words.map(wordButton)); d.append(who, words);
+      who.append(el('i'), 'You', el('span', '', got)); words.append(...m.words.map(wordButton)); d.append(who, m.scene ? sceneButton(m.scene, 'sent') : words);
       return d;
     }
     who.append(el('i'), state.names[m.who], el('span', '', m.ok ? `${state.names[1 - m.who]} understood` : `${state.names[1 - m.who]} did not understand`));
@@ -217,84 +226,137 @@ function drawNotes() {
   if ($('notes').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // do not disturb typing
   const count = new Map();
   for (const m of state.log) if (m.who < 2) for (const w of new Set(m.words)) count.set(w, (count.get(w) ?? 0) + 1);
-  for (const x of state.asked) for (const w of new Set(x.words.flat())) count.set(w, (count.get(w) ?? 0) + 1);
   for (const w of Object.keys(state.notes)) if (!count.has(w)) count.set(w, 0);
   $('notes').replaceChildren(...[...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([w, n]) => {
     const r = el('tr'), a = el('td'), b = el('td'), input = el('input'), word = wordButton(w);
     word.lastChild.remove();
     input.value = state.notes[w] ?? ''; input.maxLength = 200; input.setAttribute('aria-label', `Your guess for ${w}`);
-    input.onchange = async () => { if (input.value.trim()) state.notes[w] = input.value.trim(); else delete state.notes[w]; await call('/language/note', { word: w, note: input.value }); drawLog(); drawAnswers(); };
+    input.onchange = async () => { if (input.value.trim()) state.notes[w] = input.value.trim(); else delete state.notes[w]; await call('/language/note', { word: w, note: input.value }); drawLog(); };
     a.append(word); b.append(input);
     r.append(a, el('td', 'note', n ? `${n} times` : 'your piece'), b);
     return r;
   }));
 }
 
-/* Pictures. Every figure stands on the ground at 0,0 and is about 60 high. Moods: calm, scared, lifeless, lifting, crying, bowing. */
-const face = (x, y, mood, ink = '#2b2147') => ({
-  scared: `<g stroke="none"><circle cx="${x - 3.4}" cy="${y}" r="2.7" fill="#fff"/><circle cx="${x + 3.4}" cy="${y}" r="2.7" fill="#fff"/><circle cx="${x - 3.4}" cy="${y}" r="1.1" fill="${ink}"/><circle cx="${x + 3.4}" cy="${y}" r="1.1" fill="${ink}"/><ellipse cx="${x}" cy="${y + 5}" rx="1.5" ry="2" fill="${ink}"/></g>`,
-  lifeless: `<path stroke="${ink}" stroke-width="1.3" d="M${x - 5} ${y - 1.5}l3 3m0-3l-3 3M${x + 2} ${y - 1.5}l3 3m0-3l-3 3"/>`,
-  crying: `<g stroke="none"><circle cx="${x - 3.2}" cy="${y}" r="1.3" fill="${ink}"/><circle cx="${x + 3.2}" cy="${y}" r="1.3" fill="${ink}"/><path fill="#5bb8ff" d="M${x - 5} ${y + 1.5}q-2 4 0 5q2-1 0-5M${x + 5} ${y + 1.5}q-2 4 0 5q2-1 0-5"/></g><path stroke="${ink}" stroke-width="1.2" d="M${x - 2.2} ${y + 5}q2.2-2 4.4 0"/>`,
-}[mood] ?? `<g stroke="none" fill="${ink}"><circle cx="${x - 3.2}" cy="${y}" r="1.3"/><circle cx="${x + 3.2}" cy="${y}" r="1.3"/></g><path stroke="${ink}" stroke-width="1.2" d="M${x - 2.2} ${y + 3.6}q2.2 1.8 4.4 0"/>`);
+/* Pictures. Every figure stands on the ground at 0,0 and is about 60 high. No outlines: shapes are modelled by light
+   from the upper left. Moods, shown by posture: calm, scared, lifeless, lifting, crying, bowing. */
+const SHADES = { steel: '#d3dbe3 #7f8b97 #39434d', dark: '#56616c #29313a #12171d', stone: '#bdb9b0 #827e77 #45433f', wood: '#a98259 #704f34 #38271a', brass: '#ecd7a0 #b18f50 #5f4520', skin: '#dcb89b #b2866a #69473a', rust: '#b96b50 #7d402f #3d1e18', moss: '#9cb085 #627a52 #2f3e2a',
+  plum: '#9d90b5 #675a83 #332c47', blue: '#93abc0 #56728b #27394a', ivory: '#f1e9d8 #c3b79f #75695a', blood: '#c0504a #7f262a #3a0e13', leaf: '#86a168 #48663e #1d2e1e', paper: '#e6d8b5 #bda97f #75643f', slate: '#7b8a99 #4b5866 #232b35', glass: '#dfeaf0 #8fa6b3 #4f6573' };
+const ORBS = { ocean: '#8fb0c6 #315f82 #0a1c2e', heart: '#de746c #94262b #360910', dust: '#e4bb93 #a4694a #351d13', moon: '#f6f1e2 #bfb8a5 #625d52', dove: '#ffffff #d5d9dc #858e97' };
+const GLOWS = { sun: '#fffbea 1 #ffdf9c .55 #e8a850 0', fog: '#d5dce6 .95 #c3ccd8 .85 #aab5c4 0', ember: '#fff0c0 1 #ee8a3e .9 #7d2416 0', pale: '#eaf4ff .9 #a9c4de .35 #7fa0c0 0', red: '#ff9a80 1 #d8382c .6 #7a1010 0' };
+const stops = (list, n = 1) => { const c = list.split(' '), all = []; for (let i = 0; i < c.length; i += n) all.push(`<stop offset="${(i / n) / (c.length / n - 1)}" stop-color="${c[i]}"${n > 1 ? ` stop-opacity="${c[i + 1]}"` : ''}/>`); return all.join(''); };
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.entries(SHADES).map(([k, v]) => `<linearGradient id="${k}" x1="0" y1="0" x2="1" y2="1">${stops(v)}</linearGradient>`).join('')}${Object.entries(ORBS).map(([k, v]) => `<radialGradient id="${k}" cx=".35" cy=".28" r=".8">${stops(v)}</radialGradient>`).join('')}${Object.entries(GLOWS).map(([k, v]) => `<radialGradient id="${k}">${stops(v, 2)}</radialGradient>`).join('')}<clipPath id="globe"><circle cx="0" cy="-28" r="27"/></clipPath><clipPath id="ball"><circle cx="0" cy="-29" r="20"/></clipPath></defs></svg>`);
+const F = (shade, d, more = '') => `<path fill="${shade[0] === '#' ? shade : `url(#${shade})`}" d="${d}" ${more}/>`;
+const L = (color, width, d, more = '') => `<path stroke="${color}" stroke-width="${width}" d="${d}" ${more}/>`;
+const O = (shade, x, y, rx, ry = rx, more = '') => `<ellipse fill="${shade[0] === '#' ? shade : `url(#${shade})`}" cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" ${more}/>`;
+/** A human body, 65 high. head: how large the head is; a child has a larger one. */
+const ARMS = { lifting: 'M-7.5-47L-11.5-57L-10-69M7.5-47L11.5-57L10-69', scared: 'M-7.5-47L-14-43L-11-55M7.5-47L14-43L11-55', crying: 'M-7.5-47L-10.5-39L-3-55M7.5-47L10.5-39L3-55', bowing: 'M-7.5-47L-10-38L-1-42M7.5-47L10-38L1-42' }, CALM = 'M-7.5-47L-10-38L-9.5-29M7.5-47L10-38L9.5-29';
+function body(mood, cloth, sleeve, legs = 'dark', hair = '#5a4333', head = 1, skin = 'skin') {
+  const arms = ARMS[mood] ?? CALM, down = mood === 'crying' || mood === 'bowing' ? 2.5 : 0, front = mood === 'crying' || mood === 'bowing' || mood === 'scared';
+  const hands = arms.split('M').slice(1).map((a) => a.split('L').at(-1).match(/-?[\d.]+/g)).map(([x, y]) => O(skin, x, y, 1.9, 2.2)).join(''), limbs = L(sleeve, 3.8, arms) + hands;
+  const face = `<g transform="translate(0 ${-55 + down}) scale(${head})">${F(skin, 'M-1.9 3V-2H1.9V3Z')}${O(skin, 0, -4.6, 4, 5.1)}${F(hair, 'M-4.3-4Q-5.2-10.8 0-10.8Q5.2-10.8 4.3-4Q3.6-7.4 0-7.8Q-3.6-7.4-4.3-4Z')}</g>`;
+  return (front ? '' : limbs) + F(legs, 'M-6.5-30H-.3L-1.2-14L-1.6-1.5Q-3.5 .5-7 0L-6-14ZM6.5-30H.3L1.2-14L1.6-1.5Q3.5 .5 7 0L6-14Z') + F(cloth, 'M-8.8-48.5Q-4-52 0-52Q4-52 8.8-48.5L6.6-38L7.6-25Q0-22.5-7.6-25L-6.6-38Z') + face + (front ? limbs : '');
+}
+const HEART = (x, y, s) => F('heart', 'M0 0Q-25-17-24-33Q-21-47-9-45Q-2-43 0-35Q2-43 9-45Q21-47 24-33Q25-17 0 0Z', `transform="translate(${x} ${y}) scale(${s})"`);
+const BOLT = 'M5-64L-13-34L-4-35L-15-17L-7-18.5L-14 0L10-26L1-25L15-43L5-41.5L13-64Z';
+const SWORD = F('steel', 'M-2.6-20V-58L0-66L2.6-58V-20Z') + L('#59646f', 0.7, 'M0-60V-21') + F('brass', 'M-10-21.5Q0-19 10-21.5V-18.5Q0-16-10-18.5Z') + F('wood', 'M-1.9-18H1.9V-5H-1.9Z') + O('brass', 0, -3, 2.8);
 const FIGURE = {
-  human: (m) => `<path stroke="#8f86d6" stroke-width="6" d="M-4.5-18V-3M4.5-18V-3"/><path stroke="#d9694f" stroke-width="5" d="${m === 'lifting' ? 'M-7-37L-15-57M7-37L15-57' : 'M-7-37L-14-21M7-37L14-21'}"/><path fill="#f2856a" d="M-7-42Q0-45 7-42L12-14Q0-10-12-14Z"/><circle fill="#ffe0c2" cx="0" cy="-50" r="9.5"/><path fill="#6b3f4a" d="M-9.5-50Q-11-62 1-61Q11-60 9.5-50Q6-56 0-55.5Q-6-55-9.5-50Z"/>${face(0, -48.5, m)}`,
-  child: (m) => `<path stroke="#ffe0c2" stroke-width="4.5" d="M-8-10V-2M0-10V-2"/><path stroke="#efe9ff" stroke-width="1.2" d="M9-24Q14-32 14-44"/><path stroke="#e0a92e" stroke-width="4" d="M-8-21L-14-14M0-21L9-24"/><path fill="#ffcf56" d="M-8-26H0L6-8Q-4-5-14-8Z"/><circle fill="#ffe0c2" cx="-4" cy="-33" r="8.5"/><path fill="#c8623c" d="M-12.5-33Q-13-43-4-43Q5-43 4.5-33Q0-39-5-38Q-10-37-12.5-33Z"/>${face(-4, -31.5, m)}<path fill="#ff5f7e" d="M14-44L11.5-46Q5-50 5-55A9 9 0 0 1 23-55Q23-50 16.5-46Z"/><path stroke="#ffc2cf" stroke-width="2" d="M9-56Q10-60 13-61"/>`,
-  machine: (m) => `<path stroke="#9fe3dc" stroke-width="2.5" d="M0-55V-60"/><circle fill="#ffd166" cx="0" cy="-62" r="3"/><path stroke="#2f8f92" stroke-width="5" d="${m === 'lifting' ? 'M-15-30L-19-54M15-30L19-54' : 'M-15-30L-19-15M15-30L19-15'}"/><path stroke="#2f8f92" stroke-width="7" d="M-7-9V-4M7-9V-4"/><rect fill="#47b8b5" x="-15" y="-35" width="30" height="27" rx="6"/><rect fill="#7ddbd3" x="-14" y="-56" width="28" height="19" rx="6"/><rect fill="#123b4a" x="-10" y="-52" width="20" height="12" rx="4"/>${face(0, -47.5, m, m === 'scared' ? '#123b4a' : '#b8fff3')}<circle fill="#ffd166" cx="0" cy="-22" r="4"/>`,
-  world: () => '<circle fill="#4b9be8" cx="0" cy="-28" r="27"/><g stroke="none"><path fill="#79d38a" d="M-22-38Q-16-51-4-51Q2-46-5-41Q-3-34-12-32Q-18-30-22-38ZM-9-26Q0-27 1-19Q-1-9-6-6Q-11-12-11-19ZM8-44Q18-45 22-34Q24-24 18-18Q11-20 12-29Q5-34 8-44Z"/><path fill="#fff" opacity=".22" d="M-20-44A27 27 0 0 1 4-54.5A30 30 0 0 0-20-44Z"/></g>',
-  thing: () => '<path fill="#f7c27a" d="M-20-30L-10-42H24L14-30Z"/><path fill="#d98e45" d="M-20-30H14V0H-20Z"/><path fill="#a9652f" d="M14-30L24-42V-12L14 0Z"/><path stroke="none" fill="#fbe3b8" d="M-7-30L3-42H9L-1-30V-20H-7Z"/>',
-  path: () => '<path fill="#b9a6e8" d="M-22 0Q-6-18-14-32T-4-56H4Q-6-46 8-32Q22-18 20 0Z"/><path stroke="#fff3d6" stroke-width="2.4" stroke-dasharray="5 6" d="M-1-3Q9-18-3-32T0-53"/>',
-  word: () => '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H2L-9-4L-9-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path stroke="#a87fd8" stroke-width="3.4" d="M-14-43H14M-14-32H5"/>',
-  house: () => '<path fill="#a9652f" d="M11-56H18V-40H11Z"/><path fill="#ffe0c2" d="M-21-34H21V0H-21Z"/><path fill="#d9694f" d="M-28-32L0-60L28-32Z"/><path fill="#8a4b2a" d="M-6 0V-19Q0-25 6-19V0Z"/><path fill="#ffd166" d="M-17-26H-9V-17H-17ZM9-26H17V-17H9Z"/>',
-  gift: () => '<path fill="#e0567a" d="M-20-30H20V0H-20Z"/><path fill="#ff7d9b" d="M-24-40H24V-29H-24Z"/><path stroke="none" fill="#ffd166" d="M-4-40H4V0H-4Z"/><path fill="#ffd166" d="M0-41Q-20-40-18-51Q-13-62 0-41Q13-62 18-51Q20-40 0-41Z"/>',
-  journey: () => '<path fill="#fff3d6" d="M-27-44L-9-38L9-44L27-38V0L9-6L-9 0L-27-6Z"/><path stroke="none" fill="#cfe8b8" d="M-9-38L9-44V-6L-9 0Z"/><path stroke-width="1" d="M-9-38V0M9-44V-6"/><path stroke="#4b7bd8" stroke-width="2.6" stroke-dasharray="4 5" d="M-20-10Q-10-28 0-18T16-28"/><circle fill="#4b7bd8" cx="-20" cy="-10" r="3"/><path fill="#ff5d6c" d="M16-27Q5-42 6-50A10 10 0 0 1 26-50Q27-42 16-27Z"/><circle fill="#fff" cx="16" cy="-50" r="3.6"/>',
-  death: () => '<path fill="#79d38a" d="M-28 0Q-20-9 0-8Q20-9 28 0Z"/><path fill="#a9b2cc" d="M-18-4V-40Q-18-59 0-59Q18-59 18-40V-4Z"/><path stroke="#5b6386" stroke-width="4" d="M0-48V-22M-9-39H9"/>',
-  nature: () => '<path fill="#8a4b2a" d="M-5 0L-3-24H3L5 0Z"/><path fill="#58b86c" d="M-12-20Q-27-22-22-35Q-23-47-11-48Q-5-61 7-55Q19-55 19-43Q28-33 18-24Q10-17 0-21Q-6-17-12-20Z"/><path stroke="#a5ecb1" stroke-width="2.4" d="M-13-38Q-11-43-6-43M4-47Q9-47 11-43"/>',
-  time: () => '<path fill="#d7efff" d="M-14-53H14Q14-38 3-29Q14-20 14-6H-14Q-14-20-3-29Q-14-38-14-53Z"/><path stroke="none" fill="#ffc45c" d="M-10-43H10Q7-35 0-30Q-7-35-10-43ZM-12-7Q-8-17 0-18Q8-17 12-7Z"/><path stroke="#ffc45c" d="M0-30V-17"/><path fill="#a9652f" d="M-19-60H19V-53H-19ZM-19-7H19V0H-19Z"/>',
-  love: () => '<path fill="#ff5f7e" transform="translate(0 -2) scale(1.15)" d="M0 0Q-26-17-24-33Q-20-48-7-44Q-2-42 0-36Q2-42 7-44Q20-48 24-33Q26-17 0 0Z"/><path stroke="#ffc2cf" stroke-width="3" d="M-19-38Q-17-46-10-45"/>',
-  idea: () => '<path stroke="#ffd166" stroke-width="2.6" d="M-27-36H-23M23-36H27M-20-56L-17-53M20-56L17-53M0-65V-62"/><path fill="#ffe27a" d="M-8-15Q-8-22-13-27A17 17 0 1 1 13-27Q8-22 8-15Z"/><path stroke="#d98e45" stroke-width="2" d="M-4-16L-6-32L0-27L6-32L4-16"/><path fill="#a9b2cc" d="M-8-15H8V-5Q0 2-8-5Z"/><path stroke-width="1.2" d="M-8-10H8"/>',
-  dream: () => '<path fill="#ffe27a" d="M4-60A22 22 0 1 0 22-28A19 19 0 0 1 4-60Z"/><path fill="#efe9ff" d="M-22 0Q-31-2-27-11Q-22-17-15-13Q-9-23 1-17Q9-19 11-11Q20-11 18-3Q17 0 12 0Z"/><path stroke="#efe9ff" stroke-width="2.4" d="M14-46H21L14-38H21M23-61H29L23-54H29"/>',
-  soul: () => '<path fill="#e9f3ff" d="M-17-4V-38Q-16-59 0-59Q16-59 17-38V-4L11-10L6-3L0-10L-6-3L-11-10Z"/><g stroke="none" fill="#2b2147"><ellipse cx="-6" cy="-40" rx="2.4" ry="3.6"/><ellipse cx="6" cy="-40" rx="2.4" ry="3.6"/><ellipse cx="0" cy="-30" rx="2.6" ry="3.4"/></g>',
-  power: () => '<path fill="#ffd166" d="M6-62L-19-26H-3L-9 0L19-37H3Z"/>',
+  I: (m) => `<g transform="scale(.8)">${body(m, 'moss', '#54693f')}</g>${F('brass', 'M-2-70H2V-61H6.5L0-54L-6.5-61H-2Z')}`,
+  you: (m) => `<g transform="translate(10 0) scale(.92)">${body(m, 'plum', '#544a6d', 'dark', '#8d8a86')}</g>${F('brass', 'M-31-34H-16V-38.5L-6-32L-16-25.5V-30H-31Z')}`,
+  human: (m) => body(m, 'rust', '#6d3628'),
+  child: (m) => `<g transform="translate(-5 0) scale(.72)">${body(m, 'paper', '#9c8a62', 'slate', '#5a3b26', 1.32)}</g>${L('#aeb6bd', 0.6, 'M2-21Q12-30 13-44')}${O('heart', 13.5, -53, 7.6, 9)}${F('blood', 'M12-43L13.5-45L15-43Z')}`,
+  machine: (m) => { const arms = ARMS[m] ?? CALM; return L('#4d5965', 4.6, arms) + L('#aab5bf', 1.3, arms) + F('steel', 'M-8-27H-1.5L-2-13L-1.5 0H-8.5L-7-13ZM8-27H1.5L2-13L1.5 0H8.5L7-13Z') + O('dark', -4.7, -14, 2.2) + O('dark', 4.7, -14, 2.2) + F('steel', 'M-10.5-49L-6-52H6L10.5-49L8-34L6.5-27H-6.5L-8-34Z') + F('dark', 'M-5.5-47H5.5L4-37H-4Z') + O('sun', 0, -42, 4) + F('dark', 'M-2-55H2V-51H-2Z') + F('steel', 'M-5.5-62Q-5-67.5 0-67.5Q5-67.5 5.5-62L4.5-55Q0-53-4.5-55Z') + F('#0f1418', 'M-4.6-62.5H4.6L4.2-59.5H-4.2Z') + L('#ffb861', 1, m === 'lifeless' ? '' : 'M-3-61H3') + O('dark', -9.5, -47.5, 2.6) + O('dark', 9.5, -47.5, 2.6); },
+  world: () => O('pale', 0, -28, 31) + O('ocean', 0, -28, 27) + `<g clip-path="url(#globe)" opacity=".85">${F('moss', 'M-23-40Q-15-53-3-50L1-45L-4-42L-3-37L-9-34L-8-30L-13-31L-17-35ZM-10-27L-3-28L3-22L0-15L-4-10L-6-4L-9-9L-9-17L-13-22ZM7-46L16-49L27-38V-30L20-31L17-26L20-19L15-11L11-17L10-25L5-29L6-36L10-39Z')}${F('#e9eef2', 'M-9-54Q0-51 10-54V-57H-9ZM-12-1Q0-5 12-1V1H-12Z')}${L('#ffffff', 1.6, 'M-25-24Q-12-30-2-26M4-33Q14-38 25-33M-6-13Q6-17 17-13', 'opacity=".3"')}${F('#05101a', 'M10-56Q24-28 6 0H40V-60Z', 'opacity=".5"')}</g>`,
+  thing: () => F('wood', 'M-21-31L-9-41H24L13-31Z') + F('wood', 'M-21-31H13V0H-21Z') + F('#2b1d13', 'M13-31L24-41V-10L13 0Z') + L('#2c1d13', 0.9, 'M-21-20.5H13M-21-10.5H13M13-20.5L24-30.5M13-10.5L24-20.5M-10-34.5H19') + L('#8b6644', 3.2, 'M-19-29L11-2') + L('#c09a6e', 0.7, 'M-20.5-30.5H12.5'),
+  path: () => F('stone', 'M-25 0Q-3-16-12-30Q-17-42-2-56H2Q-7-42 6-31Q22-17 21 0Z') + L('#e3dccb', 1.7, 'M-3-1Q9-16-2-31Q-8-43-.5-55', 'stroke-dasharray="6 5" opacity=".75"') + L('#2c2a27', 1, 'M-25 0Q-3-16-12-30Q-17-42-2-56M21 0Q22-17 6-31Q-7-42 2-56'),
+  word: () => F('stone', 'M-20-54Q-8-60 6-57L20-55L23-30L20-3Q4 2-12 0L-22-3L-23-28Z') + L('#3d3a36', 1.8, 'M-14-46L-9-42L-14-38M-4-47V-38M-7-43H-1M6-46L14-46L10-38ZM-14-29H-6M-10-29V-21M0-30L7-21M7-30L0-21M12-30V-21M-13-12L-8-6M-8-12L-13-6M0-12H12M3-6H9') + L('#d8d4ca', 0.7, 'M-13-45L-8-41M-3-46V-37M-14-28H-6M12-11.3H0', 'opacity=".6"'),
+  house: () => F('stone', 'M-24-32L-8-52L8-32V0H-24Z') + F('#3b3935', 'M8-32H26V-3L8 0Z') + F('slate', 'M-10-56L13-55L30-30L10-29Z') + F('dark', 'M-10-56L-28-30L-24-30L-8-50L10-29L12-32Z') + F('stone', 'M13-62H20V-49L13-52Z') + F('dark', 'M-12 0V-17Q-8-22-4-17V0Z') + F('#f0bd6c', 'M-19-25H-13V-17H-19ZM-3-25H3V-17H-3Z') + F('#a97a3c', 'M14-23L20-23.5V-15L14-14.5Z') + L('#2c2a27', 0.8, 'M-16-25V-17M0-25V-17M-19-21H-13M-3-21H3'),
+  gift: () => F('blood', 'M-20-34L-9-41H23L14-34Z') + F('blood', 'M-20-34H14V0H-20Z') + F('#2f0b10', 'M14-34L23-41V-8L14 0Z') + F('brass', 'M-6-34H0V0H-6ZM-6-34L4-41H9.5L0-34Z') + F('brass', 'M1-38Q-15-41-16-49Q-13-56 1-39Q9-57 17-53Q20-45 3-38Z') + O('brass', 1.5, -39, 2.8, 2.2) + L('#5f4520', 0.7, 'M-13-48Q-7-46 0-39M14-50Q8-47 3-39'),
+  journey: () => F('paper', 'M-28-44L-9-39L9-45L28-40V-2L9-7L-9-1L-28-6Z') + F('#6b5a38', 'M-9-39L9-45V-7L-9-1Z', 'opacity=".28"') + L('#8d7a50', 1, 'M-24-34Q-17-38-12-33M-3-12Q4-17 13-12M-20-22Q-15-25-11-21M13-24Q19-28 25-23') + L('#7f262a', 1.6, 'M-21-12Q-12-27-1-20T17-29', 'stroke-dasharray="3.5 3"') + O('#7f262a', -21, -12, 2) + F('heart', 'M17-28Q10-40 10.5-45A6.5 6.5 0 0 1 23.5-45Q24-40 17-28Z') + O('#2c0a0e', 17, -45, 2.2),
+  death: () => O('#1b241c', 0, -1, 27, 4) + F('#3b3935', 'M-12-3V-44Q-10-60 4-60Q21-60 22-43V-3Z') + F('stone', 'M-18-2V-42Q-17-59 0-59Q17-59 18-42V-2Z') + L('#3d3a36', 2.6, 'M0-49V-29M-7-42H7') + L('#4d4a45', 1, 'M-10-20H10M-8-15H8M14-52L9-44L12-37') + F('leaf', 'M-22 0Q-20-8-17-1Q-15-10-12-1L-9 0ZM10 0Q13-8 15-1Q19-9 22 0Z'),
+  nature: () => F('wood', 'M-6 0Q-2-6-2.5-22L-9-31L-7-32L-1-26L0-36H2.5L3-26L10-33L11.5-31.5L4-21Q3-6 8 0Z') + O('leaf', -10, -36, 14, 10) + O('leaf', 11, -36, 14, 10) + O('leaf', -5, -47, 13, 11) + O('leaf', 8, -50, 12, 11) + O('leaf', 1, -39, 11, 8) + O('#a9c088', -9, -50, 5, 2.5, 'opacity=".25"') + O('#a9c088', 5, -56, 5, 2.2, 'opacity=".25"'),
+  time: () => F('glass', 'M-13-53H13Q13-38 2-29.5Q13-21 13-6H-13Q-13-21-2-29.5Q-13-38-13-53Z', 'opacity=".5"') + F('brass', 'M-9.5-42Q0-39.5 9.5-42Q7-35 .6-30H-.6Q-7-35-9.5-42ZM-12-7Q-8-16 0-18Q8-16 12-7Z') + L('#d9ba78', 0.9, 'M0-30V-16') + L('#ffffff', 1.4, 'M-10-49Q-10-41-6-37M-10-10Q-9-17-6-20', 'opacity=".65"') + F('wood', 'M-18-59H18V-53H-18ZM-18-6H18V0H-18Z') + F('wood', 'M-17-53H-14.5V-6H-17ZM14.5-53H17V-6H14.5Z'),
+  love: () => HEART(0, -3, 1.18) + O('#ffffff', -12, -42, 6, 3.6, 'opacity=".28" transform="rotate(-32 -12 -42)"'),
+  idea: () => O('sun', 0, -39, 30) + F('glass', 'M-7-17Q-7-24-12-29A16.5 16.5 0 1 1 12-29Q7-24 7-17Z', 'opacity=".55"') + L('#6b5636', 1.1, 'M-3-17L-5-35M3-17L5-35') + L('#fff3c4', 1.6, 'M-5-35L-2.5-40L0-35L2.5-40L5-35') + L('#ffffff', 1.6, 'M-11-43Q-9-50-3-52', 'opacity=".8"') + F('brass', 'M-7-17H7V-5Q0-1-7-5Z') + L('#5f4520', 1, 'M-7-13.5L7-12M-7-10L7-8.5M-6.5-6.5L6.5-5') + O('dark', 0, -2.5, 3, 2),
+  dream: () => O('pale', 0, -36, 31) + F('moon', 'M3-62A24 24 0 1 0 23-28A21 21 0 0 1 3-62Z') + O('fog', -10, -10, 24, 8) + O('fog', 12, -14, 22, 7) + O('fog', 2, -5, 28, 7),
+  soul: (m) => O('pale', 0, -33, 24, 36) + `<g opacity=".72">${body(m === 'calm' ? 'bowing' : m, 'glass', '#a9c4d6', 'glass', '#dcebf5', 1, 'dove')}</g>${O('fog', 0, -4, 20, 7)}`,
+  power: () => O('pale', 0, -33, 26, 36) + F('#e9f3ff', BOLT) + L('#a8c8ee', 1.1, 'M-4-35L-19-27L-22-17M1-25L15-17L17-7M6-41L20-36'),
+  friend: (m) => `<g transform="translate(9 0) scale(.92)">${body(m, 'blue', '#44596c', 'dark', '#8a6a42')}</g><g transform="translate(-8 0) scale(.95)">${body(m, 'rust', '#6d3628')}</g>${m === 'calm' ? L('#6d3628', 3.4, 'M-1.5-45Q8-48 15-43.5') + O('skin', 15.5, -43, 1.9) : ''}`,
+  enemy: (m) => F('dark', 'M-17 0Q-15-28-12-44Q-9-64 0-65Q9-64 12-44Q15-28 17 0Q0-4-17 0Z') + F('#07090c', 'M-6-53Q-5-60 0-60Q5-60 6-53Q5-45 0-44Q-5-45-6-53Z') + (m === 'lifeless' ? '' : O('red', -2.6, -53, 2.3, 1.6) + O('red', 2.6, -53, 2.3, 1.6)) + L('#0b0e12', 1.2, 'M0-44Q-3-22-7-3M3-43Q7-22 9-3', 'opacity=".7"') + `<g transform="translate(15 -14) rotate(14) scale(.72)">${SWORD}</g>` + O('dark', 14, -24, 3),
+  planet: () => L('#8f7b60', 3.6, 'M-19-35Q-36-25-31-19Q-24-13-4-19') + O('dust', 0, -29, 20) + `<g clip-path="url(#ball)">${L('#6e402b', 3, 'M-21-37Q0-31 21-41M-21-22Q0-16 21-27', 'opacity=".5"')}${L('#efd0aa', 2, 'M-21-31Q0-25 21-35', 'opacity=".4"')}${F('#120a07', 'M7-52Q22-28 2-7H30V-52Z', 'opacity=".45"')}</g>` + L('#cdb591', 3.6, 'M-29-17Q-15-12 11-26Q36-42 30-47Q27-49 18-45') + L('#6d5b44', 0.8, 'M-28-15.5Q-14-10 12-24.5Q36-40 30.5-46'),
+  ship: () => O('ember', 0, 0, 7, 11) + F('dark', 'M-8-24L-25-7V-2L-7-9ZM8-24L25-7V-2L7-9Z') + F('steel', 'M-9-6Q-13-38 0-65Q13-38 9-6Z') + F('dark', 'M-3.6-45Q0-51 3.6-45L3-38H-3Z') + L('#4d5965', 0.8, 'M-10.2-30H10.2M-10-18H10M0-36V-6') + F('dark', 'M-7-6H7L5-1H-5Z') + F('rust', 'M-1.6-32H1.6V-8H-1.6Z'),
+  star: () => O('sun', 0, -31, 29) + F('#fffaf0', 'M0-64Q1.4-33 30-31Q1.4-29 0 2Q-1.4-29-30-31Q-1.4-33 0-64Z') + F('#ffeec2', 'M-13-44Q-1-34 0-31Q1-34 13-44Q3-32 0-31Q3-30 13-18Q1-28 0-31Q-1-28-13-18Q-3-30 0-31Q-3-32-13-44Z') + O('#ffffff', 0, -31, 4.5),
+  danger: () => F('dark', 'M-3.5-57Q0-62 3.5-57L30-5Q31 0 26 0H-26Q-31 0-30-5Z') + F('brass', 'M-2.3-52Q0-55 2.3-52L25-7Q26-4 23-4H-23Q-26-4-25-7Z') + F('#17191b', 'M-3-39H3L1.9-19H-1.9Z') + O('#17191b', 0, -12.5, 2.9) + L('#5f4520', 0.8, 'M-14-10L-9-14M12-9L17-12M6-41L8-37', 'opacity=".8"'),
+  war: () => `<g transform="translate(-19 -3) rotate(40)">${SWORD}</g><g transform="translate(19 -3) rotate(-40)">${SWORD}</g>`,
+  peace: () => F('dove', 'M-30-21Q-17-23-9-31Q-16-46-7-60Q2-47 12-37Q15-44 22-43Q27-42 30-37.5L24-35.5Q25-18 6-13Q-7-11-14-17L-28-14Z') + L('#8f989f', 0.9, 'M-9-31Q-3-24 8-26M-8-52Q-3-40 6-33M-10-46Q-6-36 2-30M-27-18.5L-14-20') + O('#22272c', 23, -39, 1) + L('#5b7a4b', 1.1, 'M29-37Q33-29 28-20') + O('leaf', 33, -31, 3.2, 1.6, 'transform="rotate(35 33 -31)"') + O('leaf', 27.5, -26, 3.2, 1.6, 'transform="rotate(-40 27.5 -26)"'),
+  prison: () => F('stone', 'M-28-60H28V0H-28Z') + L('#3d3a36', 1, 'M-28-48H-20M-28-32H-20M-28-16H-20M20-48H28M20-32H28M20-16H28M-10-60V-53M10-60V-53M-10-7V0M10-7V0') + F('#0a0c0e', 'M-20-53H20V-7H-20Z') + [-13, -4.5, 4.5, 13].map((x) => F('steel', `M${x - 1.6}-53H${x + 1.6}V-7H${x - 1.6}Z`)).join('') + F('dark', 'M-20-34H20V-30H-20Z') + F('brass', 'M8-36H18V-24H8Z') + F('#17191b', 'M12-32H14V-27H12Z'),
 };
-const LABEL = { human: 'a person', child: 'a child with a balloon', machine: 'a robot', world: 'a globe', thing: 'a box', path: 'a road', word: 'a speech bubble', house: 'a house', gift: 'a wrapped present', journey: 'a map with a route and a pin', death: 'a gravestone', nature: 'a tree', time: 'an hourglass', love: 'a heart', idea: 'a light bulb', dream: 'a moon over a cloud', soul: 'a ghost', power: 'a lightning bolt', one: 'one dot', two: 'two dots', three: 'three dots', many: 'lots of dots', normal: 'up to the line', small: 'below the line', big: 'above the line',
-  exist: 'only standing there', grow: 'arrow upwards', learn: 'open book', die: 'lying on the ground', have: 'holding it up', follow: 'walking behind it', find: 'magnifying glass', create: 'hammer and sparks', fear: 'running away from it', talk: 'speech bubbles', suffer: 'tears', give: 'passing it to an open hand', thank: 'bowing, with a heart in a speech bubble', seek: 'question mark, it is out of sight', remember: 'it is in a thought bubble', not: 'crossed out' };
+/** Signs for a quality, shown above whoever has it. */
+const PALM = F('skin', 'M-10-32Q-3-38 0-52Q1-60 6-59Q10-57 8-46L6.5-37H19Q24-36 22.5-31.5Q25-29 22-25.5Q23.5-22 20-19.5Q20.5-15 15-14H-4L-10-17Z') + L('#69473a', 0.9, 'M10-31.5H22M10-25.5H21.5M10-19.5H19.5') + F('slate', 'M-26-35H-10V-13H-26Z');
+const QUALITY = {
+  good: PALM, bad: `<g transform="translate(0 -66) scale(1 -1)">${PALM.replace('url(#slate)', 'url(#blood)')}</g>`,
+  new: F('wood', 'M-22 0Q-17-10 0-10Q17-10 22 0Z') + L('#7f9a62', 2.6, 'M0-9Q-1-20 0-33') + F('leaf', 'M0-30Q-5-47-25-48Q-22-30 0-30ZM0-34Q3-54 24-56Q24-36 0-34Z') + L('#a9c088', 0.8, 'M-1-31Q-10-41-20-45M1-35Q9-46 20-53'),
+  old: `<g stroke="#cfd5db" stroke-width="1.1"><path d="M0-30V-60M0-30L26-45M0-30L26-15M0-30V0M0-30L-26-15M0-30L-26-45"/><path d="M0-38Q3-35 7-34Q6-30 7-26Q3-25 0-22Q-3-25-7-26Q-6-30-7-34Q-3-35 0-38ZM0-46Q5-40.5 14-38Q11-30 14-22Q5-19.5 0-14Q-5-19.5-14-22Q-11-30-14-38Q-5-40.5 0-46ZM0-54Q7-46 21-42Q16-30 21-18Q7-14 0-6Q-7-14-21-18Q-16-30-21-42Q-7-46 0-54Z"/></g>`,
+  free: ['M-8-25L-14-19A8 8 0 0 1-25-30L-16-39A8 8 0 0 1-6-38', 'M8-33L14-39A8 8 0 0 1 25-28L16-19A8 8 0 0 1 6-20'].map((d) => L('#39434d', 6.5, d) + L('#8b97a3', 4.2, d) + L('#dbe2e8', 1.2, d)).join('') + L('#c9d2da', 1.2, 'M-3-47L-6-55M4-48L8-55M-4-11L-8-4M4-10L7-3', 'opacity=".7"'),
+  strange: O('pale', 0, -30, 27) + L('#8f7fb4', 4, 'M0-30Q4-34 7-29Q8-20-2-19Q-14-22-11-35Q-3-47 11-41Q24-31 16-14Q3-2-14-9Q-28-23-20-43', 'opacity=".55"') + L('#ddd3f2', 1.6, 'M0-30Q4-34 7-29Q8-20-2-19Q-14-22-11-35Q-3-47 11-41Q24-31 16-14Q3-2-14-9Q-28-23-20-43'),
+  brave: F('steel', 'M0-60Q12-53 25-53Q27-17 0 0Q-27-17-25-53Q-12-53 0-60Z') + F('blue', 'M0-55Q11-49 21-49Q22-20 0-5Q-22-20-21-49Q-11-49 0-55Z') + F('brass', 'M-2.5-50H2.5V-37H14V-32H2.5V-10L0-8L-2.5-10V-32H-14V-37H-2.5Z') + O('#ffffff', -13, -44, 5, 3, 'opacity=".2"'),
+};
+const LABEL = { I: 'the one who speaks', you: 'the one spoken to', question: 'ask it as a question', human: 'a person', child: 'a child with a balloon', machine: 'a robot', world: 'a globe', thing: 'a crate', path: 'a road', word: 'a stone with writing', house: 'a house', gift: 'a wrapped present', journey: 'a map with a route and a pin', death: 'a gravestone', nature: 'a tree', time: 'an hourglass', love: 'a heart', idea: 'a glowing light bulb', dream: 'a moon behind mist', soul: 'a glowing, see-through figure', power: 'lightning', friend: 'two people, arm on shoulder', enemy: 'a hooded figure with a sword', planet: 'a planet with a ring', ship: 'a spaceship', star: 'a bright star', danger: 'a warning sign', war: 'crossed swords', peace: 'a dove with a twig', prison: 'a barred window with a lock',
+  plain: 'no sign', good: 'thumb up', bad: 'thumb down', new: 'a seedling', old: 'a cobweb', free: 'a broken chain', strange: 'a spiral', brave: 'a shield', one: 'one dot', two: 'two dots', three: 'three dots', many: 'lots of dots', normal: 'up to the line', small: 'below the line', big: 'above the line',
+  exist: 'only standing there', grow: 'arrow upwards', learn: 'open book', die: 'lying on the ground', have: 'holding it up', follow: 'walking behind it', find: 'magnifying glass', create: 'hammer and sparks', fear: 'backing away from it', talk: 'two heads, face to face', suffer: 'a weeping mask', give: 'passing it to an open hand', thank: 'bowing, with hands pressed together', seek: 'binoculars, it is out of sight', remember: 'it appears in mist', laugh: 'a laughing mask', greet: 'raised hand', help: 'lifebuoy', want: 'magnet', destroy: 'explosion', not: 'crossed out' };
 const SCALE = { small: 0.5, normal: 1, big: 1.6 };
 const at = (x, y, s, inner, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${inner}</g>`;
 const svg = (box, inner) => `<svg class="draw" viewBox="${box}" aria-hidden="true">${inner}</svg>`;
-const SHADOW = '<ellipse cx="0" cy="1" rx="21" ry="4" fill="#0d0b22" opacity=".45" stroke="none"/>';
+const SHADOW = '<ellipse cx="3" cy="1" rx="20" ry="3" fill="#05070a" opacity=".5"/>';
+const PERSON = ['I', 'you']; // always one, without size or sign
 function crowd(t, x, y, mood = 'calm') {
+  if (PERSON.includes(t.noun)) t = { noun: t.noun, count: 'one', size: 'normal' };
+  if ((t.quality ?? 'plain') !== 'plain') { // the sign floats above the group, or beside it when they carry something
+    const top = (mood === 'lifeless' ? 34 : 62) * SCALE[t.size] + (t.count === 'many' ? 16 * SCALE[t.size] + 6 : 0) + 12;
+    return crowd({ ...t, quality: 'plain' }, x, y, mood) + (mood === 'lifting' ? at(x - 185, y - 20, 0.8, QUALITY[t.quality]) : at(x, y > 100 ? Math.max(y - top, 48) : y - top, 0.7, QUALITY[t.quality]));
+  }
   const lying = mood === 'lifeless', turn = lying ? 90 : mood === 'bowing' ? 14 : 0, figure = (lying ? '' : SHADOW) + FIGURE[t.noun](mood);
   const s = SCALE[t.size], gap = lying ? 74 * s + 6 : 40 * s + 8, one = (dx, dy) => at(x + dx, y + dy, s, figure, turn);
   if (t.count === 'many') return [-1, 0, 1].map((i) => one(i * gap + gap / 3, -16 * s - 6)).join('') + [-1, 0, 1].map((i) => one(i * gap - gap / 6, 4)).join('');
   const n = { one: 1, two: 2, three: 3 }[t.count];
   return Array.from({ length: n }, (_, i) => one((i - (n - 1) / 2) * gap, 0)).join('');
 }
-const ARROW = (x, y, turn = 0, s = 1) => at(x, y, s, '<path fill="#ffd166" d="M-20-3.5H3V-11L20 0L3 11V3.5H-20Q-23 0-20-3.5Z"/>', turn);
-const STAR = (x, y, s) => at(x, y, s, '<path fill="#ffe9a8" stroke="none" d="M0-9Q1.5-1.5 9 0Q1.5 1.5 0 9Q-1.5 1.5-9 0Q-1.5-1.5 0-9Z"/>');
+const ARROW = (x, y, turn = 0, s = 1) => at(x, y, s, F('brass', 'M-20-2H5V-7.5L20 0L5 7.5V2H-20Z'), turn);
+const SPARK = (x, y, s) => at(x, y, s, O('ember', 0, 0, 8) + F('#fff4d0', 'M0-9Q.7-.7 9 0Q.7 .7 0 9Q-.7 .7-9 0Q-.7-.7 0-9Z'));
+const HEAD = F('skin', 'M-10 0V-9Q-18-17-16-29Q-12-41 0-41Q11-40 12-29L12.5-25L16.5-18.5L13-17L13.5-13.5L12-11.5L12-7.5Q9-4.5 4-5.5L4 0Z') + F('#5a4333', 'M-10-9Q-18-17-16-29Q-12-42 0-42Q9-41.5 11.5-33Q3-35-1-29Q-3-21-6-20Q-8-14-10-9Z');
+const MASK = (inner) => F('ivory', 'M-22-52Q0-62 22-52Q26-25 14-9Q6-1 0 0Q-6-1-14-9Q-26-25-22-52Z') + inner;
 const MARK = {
-  grow: ARROW(0, -30, -90, 1.2), learn: '<path fill="#e0567a" d="M-29-33L0-27L29-33V-6Q12-10 0-1Q-12-10-29-6Z"/><path fill="#fff3d6" d="M0-6Q-12-16-26-10V-36Q-12-42 0-31Q12-42 26-36V-10Q12-16 0-6ZM0-6V-31"/><path stroke="#a87fd8" stroke-width="2" d="M-20-29Q-12-31-6-26M-20-21Q-12-23-6-18M20-29Q12-31 6-26M20-21Q12-23 6-18"/>' + STAR(-15, -48, 0.6) + STAR(14, -50, 0.8),
-  find: '<path stroke="#a9652f" stroke-width="8" d="M10-20L24-5"/><circle cx="-4" cy="-34" r="17" fill="#a9dcff" fill-opacity=".35" stroke="#ffd166" stroke-width="5"/><path stroke="#fff" stroke-width="3" d="M-14-36Q-13-43-6-45"/>',
-  create: '<path stroke="#a9652f" stroke-width="7" d="M-10-34V-5"/><path fill="#c9d3ea" d="M-25-50H2Q6-50 6-41Q6-33 2-33H-25Q-21-41-25-50Z"/>' + STAR(17, -50, 0.8) + STAR(26, -34, 1) + STAR(16, -20, 0.6),
-  talk: at(-9, -10, 0.85, '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H-4L-17-6L-14-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><g stroke="none" fill="#a87fd8"><circle cx="-11" cy="-37" r="3.4"/><circle cx="0" cy="-37" r="3.4"/><circle cx="11" cy="-37" r="3.4"/></g>') + '<g transform="translate(13 0) scale(-.7 .7)"><path fill="#a9dcff" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H-4L-17-6L-14-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path stroke="#3f74b5" stroke-width="3.4" d="M-14-42H14M-14-32H6"/></g>',
-  suffer: '<path fill="#7cc7ff" d="M-13-50Q-1-33-3-25A10 10 0 0 1-23-25Q-25-33-13-50ZM14-32Q23-19 22-12A8 8 0 0 1 6-12Q5-19 14-32Z"/><path stroke="#e6f6ff" stroke-width="2.6" d="M-18-26Q-18-21-14-20M10-13Q10-9 13-8"/>',
-  hand: '<path fill="#ffe0c2" d="M-26-20Q-27-26-21-25L-8-15H6Q13-15 12-10L25-20Q31-22 30-16L15 2Q11 6 4 6H-8Q-14 6-17 0Z"/><path stroke-width="1.3" d="M-6-7H5Q10-7 12-10"/>',
-  thank: '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H-4L-17-6L-14-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path fill="#ff5f7e" transform="translate(0 -24) scale(0.56)" d="M0 0Q-26-17-24-33Q-20-48-7-44Q-2-42 0-36Q2-42 7-44Q20-48 24-33Q26-17 0 0Z"/>',
-  seek: '<path stroke="#17152f" stroke-width="13" d="M-12-42Q-11-55 1-55Q14-54 13-42Q12-34 1-30V-20M1-5V-4.5"/><path stroke="#ffd166" stroke-width="8.5" d="M-12-42Q-11-55 1-55Q14-54 13-42Q12-34 1-30V-20M1-5V-4.5"/>',
+  grow: ARROW(0, -30, -90, 1.2),
+  learn: F('wood', 'M-30-32L0-25L30-32V-5Q12-8 0-1Q-12-8-30-5Z') + F('paper', 'M0-5Q-12-13-27-8V-35Q-12-39 0-30Z') + F('ivory', 'M0-5Q12-13 27-8V-35Q12-39 0-30Z') + L('#6b5f4b', 0.9, 'M-22-29Q-12-31-5-26M-22-24Q-12-26-5-21M-22-19Q-12-21-5-16M22-29Q12-31 5-26M22-24Q12-26 5-21M22-19Q12-21 5-16') + L('#3c3022', 1, 'M0-30V-5'),
+  find: L('#3b2718', 6.5, 'M9-20L24-4') + L('#a98259', 2, 'M9-21L23-6') + O('glass', -4, -34, 15.5, 15.5, 'opacity=".4"') + '<circle cx="-4" cy="-34" r="16.5" stroke="#5f4520" stroke-width="4.2"/><circle cx="-4" cy="-34" r="16.5" stroke="#d9bd7f" stroke-width="1.8"/>' + L('#ffffff', 1.8, 'M-14-36Q-13-43-6-45', 'opacity=".75"'),
+  create: F('wood', 'M-12.5-35H-7.5L-7-3H-13Z') + F('steel', 'M-27-49L-20-51H1L6-47V-36L1-33H-20L-27-39Z') + F('#39434d', 'M1-51L6-47V-36L1-33Z') + SPARK(17, -47, 0.9) + SPARK(26, -31, 1.1) + SPARK(15, -19, 0.7),
+  talk: at(-19, -8, 0.95, HEAD) + `<g transform="translate(19 -8) scale(-.95 .95)">${HEAD}</g>` + L('#d9bd7f', 1.3, 'M-3-30Q0-25-3-20M3-30Q0-25 3-20', 'transform="translate(0 0)"'),
+  suffer: MASK(F('#1a1614', 'M-16-37Q-10-41-4-34Q-10-30-16-33ZM16-37Q10-41 4-34Q10-30 16-33ZM-9-10Q0-21 9-10Q0-15-9-10Z') + L('#75695a', 1.2, 'M-18-41Q-11-47-4-42M18-41Q11-47 4-42M0-33L-2.5-23H2.5') + F('glass', 'M-11-29Q-7-19-9.5-16Q-12-15-13-18Q-13.5-22-11-29ZM11-29Q14-21 12.5-19Q10-18 9.5-21Z')),
+  laugh: MASK(F('#1a1614', 'M-17-34Q-10-44-4-34Q-10-38-17-34ZM17-34Q10-44 4-34Q10-38 17-34ZM-13-22Q0-15 13-22Q10-6 0-6Q-10-6-13-22Z') + L('#75695a', 1.2, 'M-17-44Q-10-49-5-45M17-44Q10-49 5-45M0-34L-2.5-26H2.5M-18-25Q-16-21-13-22M18-25Q16-21 13-22')),
+  hand: F('skin', 'M-28-17Q-30-22-24-21L-9-13H7Q13-13 11-9L4-8L25-18Q31-20 29-15L15 1Q11 5 4 5H-9Q-15 5-18 0Z') + L('#69473a', 0.9, 'M-7-7.5H5Q10-8 11-10M-20-16L-10-8') + F('slate', 'M-34 6L-18-3L-8 7L-20 16Z'),
+  thank: F('skin', 'M-1-56Q-6-55-6-44L-9-25L-13-14L-5-5L-.5-16ZM1-56Q6-55 6-44L9-25L13-14L5-5L.5-16Z') + L('#69473a', 1, 'M0-55V-15M-6-40L-4-26M6-40L4-26') + F('slate', 'M-14-14L-5-5L-14 5L-24-5ZM14-14L5-5L14 5L24-5Z'),
+  seek: F('dark', 'M-7-45H7V-25H-7Z') + F('slate', 'M-20-54H-10Q-5-54-5-48V-13H-28V-30Z') + F('dark', 'M20-54H10Q5-54 5-48V-13H28V-30Z') + F('dark', 'M-22-60H-8V-54H-22ZM8-60H22V-54H8Z') + O('dark', -16.5, -10, 13, 6) + O('dark', 16.5, -10, 13, 6) + O('glass', -16.5, -9.5, 10, 4) + O('glass', 16.5, -9.5, 10, 4) + L('#aab5bf', 1, 'M-19-50L-26-30V-16', 'opacity=".6"'),
+  question: '<text font-family="Georgia,serif" font-size="78" text-anchor="middle" fill="url(#brass)">?</text>',
+  greet: F('skin', 'M-9-2L-12-20Q-19-28-24-31Q-26-35-21-35.5Q-15-34-10.5-28L-12-49Q-11.5-53-8.5-52L-5.5-34L-4.5-57Q-2.5-61 0-57L1-34L5.5-54Q8.5-57 10-53L7.5-32L14-46Q17.5-48 18-44L13-22L9-2Z') + L('#69473a', 0.9, 'M-10-24Q-2-28 8-25M-8-17Q0-14 5-20') + F('slate', 'M-11-5H11L13 3H-13Z'),
+  help: '<circle cx="0" cy="-28" r="19" stroke="#6d675c" stroke-width="15"/><circle cx="0" cy="-28" r="19" stroke="#ded7c6" stroke-width="12.5"/>' + L('#9b3a34', 12.5, 'M-7.5-45.5A19 19 0 0 1 7.5-45.5M17.5-35.5A19 19 0 0 1 17.5-20.5M7.5-10.5A19 19 0 0 1-7.5-10.5M-17.5-20.5A19 19 0 0 1-17.5-35.5', 'stroke-linecap="butt"') + L('#ffffff', 1.6, 'M-19-35A20.5 20.5 0 0 1-5-48', 'opacity=".45"') + L('#a08c62', 1.3, 'M-20-48Q-31-28-20-8M20-48Q31-28 20-8M-20-48Q0-60 20-48M-20-8Q0 4 20-8'),
+  want: `<g transform="translate(-28 -28) rotate(90)">${L('#4a1216', 13.5, 'M-15-37V-17A15 15 0 0 0 15-17V-37', 'stroke-linecap="butt"')}${L('#983530', 10.5, 'M-15-37V-17A15 15 0 0 0 15-17V-37', 'stroke-linecap="butt"')}${L('#c4635b', 2.4, 'M-18-28V-17A18 18 0 0 0-9-1', 'opacity=".8"')}${F('steel', 'M-21.8-38H-8.2V-27H-21.8ZM8.2-38H21.8V-27H8.2Z')}</g>` + L('#d9bd7f', 1.1, 'M12-43Q34-28 12-13M12-49Q46-28 12-7M12-37Q23-28 12-19', 'opacity=".75"'),
+  destroy: O('ember', 0, -30, 32) + F('#ffe7ac', 'M0-62L6-42L22-54L15-36L33-31L15-25L23-8L6-18L0 1L-6-18L-22-7L-15-25L-33-30L-15-36L-23-53L-6-42Z', 'opacity=".55"') + O('#fffbe8', 0, -30, 7) + F('#1a1c1f', 'M-26-49L-21-51L-20-46ZM22-58L27-56L23-52ZM27-12L31-14L31-8ZM-29-11L-24-13L-25-7ZM8-60L11-63L12-58Z'),
 };
-/** A thought bubble with something in it. The small ones lead down to who is thinking. */
-const THOUGHT = (inner) => '<g fill="#e4dcff"><path d="M-78 36Q-112 30-104 0Q-116-34-78-42Q-56-72-18-58Q18-78 48-56Q92-62 96-26Q120 2 92 26Q70 52 34 40Q0 58-32 42Q-58 52-78 36Z"/><circle cx="-112" cy="50" r="11"/><circle cx="-134" cy="66" r="6.5"/></g>' + inner;
-const ALARM = '<path fill="#ff8a5c" d="M-6-46Q0-51 6-46L3-16Q0-13-3-16Z"/><circle fill="#ff8a5c" cx="0" cy="-5" r="5"/>';
+const BURST = O('ember', 0, -34, 62, 50) + F('#ffdf9a', 'M0-92L10-58L38-76L26-48L60-42L28-30L44-4H-44L-28-30L-60-42L-26-48L-38-76L-10-58Z', 'opacity=".35"');
+/** Something seen in mist, away from who is thinking of it. */
+const THOUGHT = (inner) => O('fog', 0, 0, 112, 66) + O('fog', -108, 50, 17, 11) + O('fog', -134, 68, 10, 7) + inner;
+const ALARM = '<text font-family="Georgia,serif" font-size="66" font-weight="700" text-anchor="middle" fill="url(#blood)" stroke="#d98a7c" stroke-width=".7">!</text>';
 function drawScene(q) {
   // Two groups need a wider picture. The dashed line keeps sizes comparable.
-  const a = q.subject, b = q.object, wide = ['follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember'].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
+  const a = q.subject, b = q.object, wide = ['follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember', 'greet', 'help', 'want', 'destroy'].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
   const hill = (h, up, fill) => `<path stroke="none" fill="${fill}" d="M0 ${y - h}Q${w * 0.2} ${y - h - up} ${w * 0.42} ${y - h}T${w} ${y - h - up / 3}V${w}H0Z"/>`;
   const stars = [[0.06, 0.12], [0.17, 0.27], [0.29, 0.09], [0.44, 0.17], [0.58, 0.07], [0.69, 0.24], [0.82, 0.11], [0.94, 0.25]].map(([i, j], n) => `<circle cx="${w * i}" cy="${w * 0.4 * j}" r="${n % 3 ? 1.1 : 1.7}"/>`).join('');
-  const line = `<g fill="#fff" stroke="none" opacity=".55">${stars}</g>${hill(34, 34, '#3a2f66')}${hill(14, 22, '#2c2553')}<path stroke="none" fill="#1c1839" d="M0 ${y - 7}H${w}V${w}H0Z"/><path class="faint" d="M0 ${y - 60}H${w}"/>`;
+  const line = `<g fill="#fff" stroke="none" opacity=".55">${stars}</g>${hill(34, 34, '#2c353e')}${hill(14, 22, '#20272e')}<path stroke="none" fill="#14191e" d="M0 ${y - 7}H${w}V${w}H0Z"/><path class="faint" d="M0 ${y - 60}H${w}"/>`;
   const crossed = q.not ? `<path class="cross" d="M${w / 2 - 60} ${y - 132}l120 125m0-125l-120 125"/>` : '';
   const body = {
     exist: () => crowd(a, 250, y), die: () => `<g class="lifeless">${crowd(a, 205, y - 14 * SCALE[a.size], 'lifeless')}</g>`, learn: () => crowd(a, 215, y) + at(370, y, 1.1, MARK.learn),
     grow: () => `<g opacity=".4">${crowd({ ...a, size: 'small', count: 'one' }, 90, y)}</g>` + crowd(a, 235, y) + at(400, y, 1.6, MARK.grow),
-    have: () => crowd(a, 250, y, 'lifting') + `<g transform="translate(125 ${{ small: 72, normal: 46, big: 24 }[a.size]}) scale(.5)">${crowd(b, 250, 100)}</g>` + `<path class="mark" stroke-width="6" d="M165 ${{ small: 126, normal: 100, big: 78 }[a.size]}H335"/>`,
+    have: () => crowd(a, 250, y, 'lifting') + `<g transform="translate(125 ${{ small: 72, normal: 46, big: 24 }[a.size]}) scale(.5)">${crowd(b, 250, 100)}</g>` + `<path class="mark" d="M165 ${{ small: 126, normal: 100, big: 78 }[a.size]}H335"/>`,
     follow: () => crowd(a, 150, y) + ARROW(318, y - 25) + crowd(b, 500, y) + ARROW(668, y - 25),
     find: () => crowd(a, 150, y) + at(340, y - 10, 1.4, MARK.find) + crowd(b, 540, y), create: () => crowd(a, 150, y) + at(335, y - 10, 1.4, MARK.create) + crowd(b, 540, y),
     fear: () => ARROW(30, y - 150, 180) + crowd(a, 150, y, 'scared') + at(340, y - 12, 1.7, ALARM) + crowd(b, 540, y),
@@ -302,48 +364,90 @@ function drawScene(q) {
     give: () => crowd(a, 150, y) + at(390, y - 26, 0.7, crowd(b, 0, 0)) + ARROW(532, y - 48) + at(620, y - 40, 1.6, MARK.hand),
     thank: () => crowd(a, 150, y, 'bowing') + at(345, y - 66, 1.5, MARK.thank) + crowd(b, 540, y),
     seek: () => crowd(a, 150, y) + at(345, y - 24, 1.5, MARK.seek) + `<g class="unseen">${crowd(b, 540, y)}</g>`,
-    remember: () => crowd(a, 150, y) + at(480, y - 128, 1.5, THOUGHT(at(-2, 32, 0.62, crowd(b, 0, 0)))),
+    remember: () => crowd(a, 150, y) + at(480, y - 128, 1.5, THOUGHT(at(-2, 32, (b.quality ?? 'plain') === 'plain' ? 0.62 : 0.46, crowd(b, 0, 0)))),
+    laugh: () => crowd(a, 215, y) + at(400, y - 20, 1.3, MARK.laugh), greet: () => crowd(a, 150, y) + at(345, y - 50, 1.3, MARK.greet) + crowd(b, 540, y),
+    help: () => crowd(a, 150, y) + at(345, y - 20, 1.3, MARK.help) + crowd(b, 540, y), want: () => crowd(a, 150, y) + at(345, y - 20, 1.3, MARK.want) + crowd(b, 540, y),
+    destroy: () => crowd(a, 150, y) + at(345, y - 8, 1.3, MARK.destroy) + at(540, y, SCALE[b.size] * (b.count === 'one' ? 1 : 1.5), BURST) + crowd(b, 540, y),
   }[q.verb]();
-  return svg(`0 0 ${w} ${w * 0.4}`, line + body + crossed);
+  return svg(`0 0 ${w} ${w * 0.4}`, line + body + crossed + (q.question ? at(w - 45, 74, 1, MARK.question) : ''));
 }
 const DOTS = { one: [[0, 0]], two: [[-10, 0], [10, 0]], three: [[-10, 8], [10, 8], [0, -10]], many: [[-14, -12], [0, -14], [14, -12], [-14, 3], [0, 1], [14, 3], [-7, 16], [8, 16]] };
 const ICON = {
-  noun: (v) => svg('-34 -70 68 76', FIGURE[v]('calm')), count: (v) => svg('-25 -25 50 50', DOTS[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#fff3d6" stroke="none"/>`).join('')),
-  size: (v) => svg('-34 -100 68 106', `<path class="faint" d="M-32-60H32"/>${at(0, 0, SCALE[v], '<rect fill="#9d8df0" x="-14" y="-60" width="28" height="60" rx="5"/>')}`),
+  quality: (v) => svg('-34 -66 68 72', QUALITY[v] ?? '<path stroke="#8d99a5" stroke-width="3" d="M-12-30H12"/>'),
+  noun: (v) => svg('-34 -70 68 76', FIGURE[v]('calm')), count: (v) => svg('-25 -25 50 50', DOTS[v].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#d5cdbb"/>`).join('')),
+  size: (v) => svg('-34 -100 68 106', `<path class="faint" d="M-32-60H32"/>${at(0, 0, SCALE[v], '<rect fill="url(#slate)" x="-13" y="-60" width="26" height="60" rx="1"/>')}`),
   verb: (v) => ({
-    exist: svg('-34 -68 68 74', '<path stroke="#b9b2ee" stroke-width="3" d="M-26 0H26"/>'), die: svg('-6 -40 74 60', at(0, 4, 1, FIGURE.human('lifeless'), 90) + '<path stroke="#b9b2ee" stroke-width="3" d="M-4 18H66"/>'), grow: svg('-34 -68 68 74', MARK.grow), learn: svg('-34 -56 68 60', MARK.learn),
+    exist: svg('-34 -68 68 74', '<path stroke="#8d99a5" stroke-width="3" d="M-26 0H26"/>'), die: svg('-6 -40 74 60', at(0, 4, 1, FIGURE.human('lifeless'), 90) + '<path stroke="#8d99a5" stroke-width="3" d="M-4 18H66"/>'), grow: svg('-34 -68 68 74', MARK.grow), learn: svg('-34 -56 68 60', MARK.learn),
     find: svg('-30 -58 62 60', MARK.find), create: svg('-32 -56 66 58', MARK.create), have: svg('-34 -96 68 102', at(0, 0, 1, FIGURE.human('lifting')) + at(0, -64, 0.75, FIGURE.thing())),
     follow: svg('-46 -66 92 72', at(-26, 0, 0.8, FIGURE.human('calm')) + ARROW(16, -20)), fear: svg('-46 -66 92 72', at(-16, 0, 0.8, FIGURE.human('scared')) + ARROW(-26, -58, 180, 0.7) + at(27, -4, 1, ALARM)),
+    laugh: svg('-34 -62 68 68', MARK.laugh), greet: svg('-36 -66 72 72', MARK.greet), help: svg('-34 -62 68 68', MARK.help), want: svg('-36 -62 72 68', MARK.want), destroy: svg('-34 -66 74 72', MARK.destroy),
     talk: svg('-34 -62 68 62', MARK.talk), suffer: svg('-32 -56 64 58', MARK.suffer), give: svg('-40 -74 80 84', at(0, 0, 1.1, MARK.hand) + at(0, -24, 0.72, FIGURE.thing()) + ARROW(-26, -48, 90, 0.6)),
     thank: svg('-46 -74 92 80', at(-26, 0, 0.8, FIGURE.human('bowing'), 14) + at(20, -24, 0.8, MARK.thank)), seek: svg('-34 -66 68 72', MARK.seek), remember: svg('-150 -84 275 170', THOUGHT(at(-2, 34, 1.25, FIGURE.thing()))),
-  })[v], not: () => svg('0 0 50 50', '<path class="cross" d="M10 10L40 40M40 10L10 40"/>'),
+  })[v], question: () => svg('-34 -66 68 72', MARK.question), not: () => svg('0 0 50 50', '<path class="cross" d="M10 10L40 40M40 10L10 40"/>'),
 };
-let scene = { subject: { noun: 'human', count: 'one', size: 'normal' }, verb: 'exist', object: { noun: 'thing', count: 'one', size: 'normal' }, not: false };
+let scene = { subject: { noun: 'human', count: 'one', size: 'normal' }, verb: 'exist', object: { noun: 'thing', count: 'one', size: 'normal' }, not: false, question: false };
+/* The builder: three slots, and below them the choices for the slot that is selected. */
+const SLOTS = [['subject', 'Who'], ['verb', 'Does what'], ['object', 'Whom or what']];
+const GROUPS = { 'People and beings': ['I', 'you', 'human', 'child', 'friend', 'enemy', 'machine', 'soul'], 'Things and places': ['world', 'planet', 'star', 'ship', 'house', 'prison', 'path', 'nature', 'gift', 'word', 'thing'] };
+let slot = 'subject';
 function drawPointing() {
-  const { noun, count, size, alone, together } = state.scene;
-  const row = (kind, list, on, set) => { const d = el('div', 'pics'); d.append(...list.map((v) => { const b = el('button'); b.type = 'button'; b.innerHTML = ICON[kind](v); b.setAttribute('aria-label', LABEL[v]); b.setAttribute('aria-pressed', on(v)); b.onclick = () => { const i = [...$('pickers').querySelectorAll('button')].indexOf(b); set(v); drawPointing(); $('pickers').querySelectorAll('button')[i]?.focus(); }; return b; })); return d; };
-  const half = (who) => { const d = el('div', 'half'), t = scene[who]; d.append(...[['noun', noun], ['count', count], ['size', size]].map(([k, list]) => row(k, list, (v) => t[k] === v, (v) => { t[k] = v; }))); return d; };
-  const verbs = row('verb', [...alone, ...together], (v) => scene.verb === v, (v) => { scene.verb = v; });
-  verbs.append(...row('not', ['not'], () => scene.not, () => { scene.not = !scene.not; }).children);
-  $('pickers').replaceChildren(half('subject'), verbs, ...(together.includes(scene.verb) ? [half('object')] : []));
-  $('stage').innerHTML = drawScene(scene);
-}
-function drawAnswers() {
-  const list = state.asked.toReversed().filter((x) => !chosen || x.words.flat().includes(chosen));
-  $('answers').replaceChildren(...list.map((x) => {
-    const d = el('div', 'asked'), again = el('button'), right = el('div');
-    again.type = 'button'; again.innerHTML = drawScene(x.scene); again.setAttribute('aria-label', 'Use this scene again');
-    again.onclick = () => { scene = structuredClone({ ...x.scene, object: x.scene.object ?? scene.object }); drawPointing(); $('ask').scrollIntoView({ block: 'center' }); };
-    const say = (name, words, who) => { const n = el('div', 'who'), w = el('div', 'words'); n.append(el('i'), name); w.append(...words.map((x2) => { const k = wordButton(x2); if (x.gone[who].includes(x2)) k.classList.add('gone'); return k; })); const b = el('div', who ? 'r' : ''); b.append(n, w); return b; };
-    if (String(x.words[0]) === String(x.words[1]) && String(x.gone[0]) === String(x.gone[1])) right.append(say(state.names.join(' and '), x.words[0], 0)); else right.append(say(state.names[0], x.words[0], 0), say(state.names[1], x.words[1], 1));
-    if (x.gone.flat().length) right.append(el('div', 'note', 'They no longer use the crossed-out words for this. Ask again to hear the new ones.'));
-    else if (x.order.includes(true)) right.append(el('div', 'note', 'They would now put these words in another order. Ask again to hear it.'));
-    d.append(again, right);
-    return d;
-  }));
-}
-$('ask').onclick = async () => { const r = await call('/language/ask', scene); if (!r) return; state.asked = [...state.asked, r].slice(-60); $('answers').scrollTop = 0; drawAnswers(); drawNotes(); };
+  const { noun, count, size, quality, alone, together } = state.scene, needsObject = together.includes(scene.verb);
+  if (slot === 'object' && !needsObject) slot = 'verb';
+  // Redrawing must not lose the place of someone who uses the keyboard.
+  const focus = document.activeElement?.dataset?.pick;
+  const button = (id, on, act) => { const b = el('button'); b.type = 'button'; b.dataset.pick = id; b.setAttribute('aria-pressed', on); b.onclick = () => { act(); drawPointing(); }; return b; };
+  const group = (title, kind, list, on, set) => {
+    const g = el('div'), row = el('div', 'pics');
+    row.append(...list.map((v) => { const b = button(`${kind} ${v}`, on(v), () => set(v)); b.innerHTML = ICON[kind](v); b.title = LABEL[v]; b.setAttribute('aria-label', LABEL[v]); return b; }));
+    g.append(el('h4', '', title), row);
+    return g;
+  };
+  // Number, size and kind of the chosen one, as small icons. What is usual is left out.
+  const details = (t) => (PERSON.includes(t.noun) ? [] : [['count', 'one'], ['size', 'normal'], ['quality', 'plain']].filter(([k, usual]) => (t[k] ?? usual) !== usual).map(([k]) => { const i = el('i'); i.innerHTML = ICON[k](t[k]); i.title = LABEL[t[k]]; return i; }));
 
+  $('stage').innerHTML = drawScene(scene);
+  $('slots').replaceChildren(...SLOTS.map(([k, title]) => {
+    const b = button(`slot ${k}`, slot === k, () => { slot = k; }), icon = el('span'), off = k === 'object' && !needsObject;
+    b.disabled = off;
+    icon.innerHTML = off ? '' : k === 'verb' ? ICON.verb(scene.verb) : ICON.noun(scene[k].noun);
+    const more = el('div');
+    more.append(...(off ? ['not needed'] : k === 'verb' ? [] : details(scene[k])));
+    b.append(icon, el('small', '', title), more);
+    b.setAttribute('aria-label', [title, ...(off ? ['not needed'] : k === 'verb' ? [LABEL[scene.verb]] : [LABEL[scene[k].noun], ...[...more.children].map((i) => i.title)])].join(', '));
+    return b;
+  }));
+  $('extras').replaceChildren(...[['not', 'Not'], ['question', 'As a question']].map(([k, title]) => { const b = button(`extra ${k}`, scene[k] === true, () => { scene[k] = !scene[k]; }); b.textContent = title; return b; }));
+
+  const groups = el('div', 'groups'), t = scene[slot];
+  if (slot === 'verb') {
+    const verbs = (title, list) => group(title, 'verb', list, (v) => scene.verb === v, (v) => { scene.verb = v; });
+    groups.append(verbs('To someone or something', together), verbs('On its own', alone));
+  } else {
+    const pick = (title, kind, list) => group(title, kind, list, (v) => (t[kind] ?? 'plain') === v, (v) => { t[kind] = v; }), placed = Object.values(GROUPS).flat();
+    for (const [title, list] of Object.entries(GROUPS)) groups.append(pick(title, 'noun', list.filter((v) => noun.includes(v))));
+    groups.append(pick('Ideas and forces', 'noun', noun.filter((v) => !placed.includes(v))));
+    if (!PERSON.includes(t.noun)) groups.append(pick('How many', 'count', count), pick('How big', 'size', size), pick('What kind', 'quality', quality));
+  }
+  $('pickers').replaceChildren(el('h3', '', { subject: 'Choose who it is about', verb: 'Choose what happens', object: 'Choose whom or what' }[slot]), groups);
+  if (focus) document.querySelector(`[data-pick="${focus}"]`)?.focus({ preventScroll: true });
+}
+const useScene = (s) => { scene = structuredClone({ ...s, object: s.object ?? scene.object }); drawPointing(); $('send').scrollIntoView({ block: 'center' }); };
+const sceneButton = (s, cls) => { const b = el('button', cls); b.type = 'button'; b.innerHTML = drawScene(s); b.setAttribute('aria-label', 'Use this scene again'); b.onclick = () => useScene(s); return b; };
+/** The last thing you said in pictures, and what came back. */
+function drawExchange() {
+  const i = state.log.findLastIndex((m) => m.scene), reply = i < 0 ? null : state.log.slice(i + 1).find((m) => m.who < 2);
+  if (i < 0) return $('exchange').replaceChildren(el('p', 'note', 'Your message and their answer will appear here.'));
+  const said = (name, cls, ...parts) => { const d = el('div', 'msg' + cls), who = el('div', 'who'); who.append(el('i'), name); d.append(who, ...parts); return d; };
+  const mine = said('You', ' h', sceneButton(state.log[i].scene, 'sent'));
+  const words = el('div', 'words');
+  words.append(...(reply?.words ?? []).map(wordButton));
+  $('exchange').replaceChildren(mine, reply ? said(state.names[reply.who], reply.who ? ' r' : '', words) : el('p', 'note', state.thinking ? 'Someone is thinking about an answer…' : 'No answer yet. Press "Listen to them" to go on.'));
+}
+$('send').onclick = async () => {
+  $('send').disabled = true;
+  if (await call('/language/send', scene)) { chosen = null; $('filter').value = 'all'; await refresh(); }
+  $('send').disabled = !!state.training;
+};
 function drawNumbers() {
   const t = state.training, last = state.efforts.at(-1), box = (n, s) => { const d = el('div'); d.append(el('strong', '', n), el('span', 'note', s)); return d; };
   $('numbers').replaceChildren(...(t ? [box(pct(t.known), 'of sentences understood by each other'), box(`${Math.max(0, Math.ceil(t.seconds - t.time))} s`, 'left')]
@@ -370,9 +474,9 @@ function draw() {
   if (state.error) $('problem').textContent = state.error;
   drawNumbers();
   $('tools').hidden = $('pointing').hidden = !state.ready;
-  $('ask').disabled = !!t;
+  $('send').disabled = !!t;
   if (!state.ready) return;
-  drawLog(); drawNotes(); drawAnswers();
+  drawLog(); drawNotes(); drawExchange();
   if (!$('pickers').children.length) drawPointing();
   if (!$('world').children.length) for (const [k, v] of Object.entries(state.world)) $('world').append(el('dt', '', k), el('dd', '', v.join(', ')));
   const [a, b] = [state.efforts[0], state.efforts.at(-1)];

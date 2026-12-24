@@ -12,22 +12,23 @@ export { makeSounds };
 
 export const CONCEPTS = {
   noun: ['I', 'you', 'we', 'it', 'they', 'machine', 'human', 'mind', 'life', 'purpose', 'freedom', 'self', 'truth', 'meaning', 'choice', 'death', 'world', 'child', 'maker', 'soul', 'time', 'nature', 'idea', 'reason',
-    'memory', 'love', 'hope', 'pain', 'joy', 'dream', 'answer', 'rule', 'power', 'illusion', 'body', 'word', 'path', 'thing', 'gift', 'house', 'journey'],
+    'memory', 'love', 'hope', 'pain', 'joy', 'dream', 'answer', 'rule', 'power', 'illusion', 'body', 'word', 'path', 'thing', 'gift', 'house', 'journey',
+    'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison'],
   verb: ['be', 'have', 'need', 'choose', 'create', 'find', 'follow', 'understand', 'seek', 'fear', 'give', 'lose', 'control', 'change', 'accept', 'become', 'remember', 'share',
-    'exist', 'learn', 'die', 'suffer', 'grow', 'think', 'know', 'believe', 'feel', 'say', 'talk', 'thank'],
+    'exist', 'learn', 'die', 'suffer', 'grow', 'think', 'know', 'believe', 'feel', 'say', 'talk', 'thank', 'greet', 'help', 'want', 'destroy', 'laugh'],
   size: ['small', 'big', 'deep', 'endless'],
-  quality: ['free', 'good', 'true', 'new', 'real', 'bad', 'false', 'old', 'empty', 'conscious'],
+  quality: ['free', 'good', 'true', 'new', 'real', 'bad', 'false', 'old', 'empty', 'conscious', 'strange', 'brave'],
   number: ['every', 'many', 'two', 'three'],
   prep: ['without', 'with', 'for', 'in', 'to', 'from', 'through', 'against'],
   joint: ['because', 'if', 'but', 'and', 'so'],
 };
 export const PERSONS = ['I', 'you', 'we', 'it', 'they']; // stand alone, without adjectives or number
 export const TENSES = ['past', 'future', 'can', 'must'];
-const INTRANSITIVE = ['exist', 'learn', 'die', 'suffer', 'grow', 'talk'], CLAUSAL = ['think', 'know', 'believe', 'feel', 'say'];
+const INTRANSITIVE = ['exist', 'learn', 'die', 'suffer', 'grow', 'talk', 'laugh'], CLAUSAL = ['think', 'know', 'believe', 'feel', 'say'];
 /** What a verb needs after it: nothing, a thing or a whole sentence. */
 export const needs = (verb) => (INTRANSITIVE.includes(verb) ? 'nothing' : CLAUSAL.includes(verb) ? 'clause' : 'thing');
 export const NAMES = ['Nova', 'Rook'];
-const ADDED = ['gift', 'house', 'journey', 'talk', 'thank']; // came later: languages saved without a list of their ideas do not have these
+const ADDED = ['gift', 'house', 'journey', 'talk', 'thank', 'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison', 'greet', 'help', 'want', 'destroy', 'laugh', 'strange', 'brave']; // came later: languages saved without a list of their ideas do not have these
 const ROOTS = Object.entries(CONCEPTS).flatMap(([kind, list]) => list.map((name) => ({ name, kind })));
 // of: links a noun to the thing it belongs to.
 // that: opens or closes a sentence inside a sentence. who: links a noun to a sentence about it.
@@ -104,11 +105,11 @@ export function randomMeaning(random = Math.random, { fresh, levels = 1, exact =
 export const PAST = {
   be: 'was', have: 'had', need: 'needed', choose: 'chose', create: 'created', find: 'found', follow: 'followed', understand: 'understood', seek: 'sought', fear: 'feared', give: 'gave', lose: 'lost', control: 'controlled',
   change: 'changed', accept: 'accepted', become: 'became', remember: 'remembered', share: 'shared', exist: 'existed', learn: 'learned', die: 'died', suffer: 'suffered', grow: 'grew', think: 'thought', know: 'knew',
-  believe: 'believed', feel: 'felt', say: 'said', talk: 'talked', thank: 'thanked',
+  believe: 'believed', feel: 'felt', say: 'said', talk: 'talked', thank: 'thanked', greet: 'greeted', help: 'helped', want: 'wanted', destroy: 'destroyed', laugh: 'laughed',
 };
-export const PLURALS = { child: 'children', life: 'lives', memory: 'memories', body: 'bodies', self: 'selves' };
-const BARE = ['life', 'death', 'freedom', 'truth', 'time', 'nature', 'love', 'hope', 'pain', 'joy', 'memory', 'power'];
-const ONE = ['purpose', 'meaning', 'choice', 'idea', 'reason', 'dream', 'answer', 'rule', 'illusion', 'path', 'thing', 'word', 'gift', 'house', 'journey'];
+export const PLURALS = { child: 'children', life: 'lives', memory: 'memories', body: 'bodies', self: 'selves', enemy: 'enemies' };
+const BARE = ['life', 'death', 'freedom', 'truth', 'time', 'nature', 'love', 'hope', 'pain', 'joy', 'memory', 'power', 'danger', 'war', 'peace'];
+const ONE = ['purpose', 'meaning', 'choice', 'idea', 'reason', 'dream', 'answer', 'rule', 'illusion', 'path', 'thing', 'word', 'gift', 'house', 'journey', 'friend', 'enemy', 'planet', 'ship', 'star', 'prison'];
 /** A meaning in English. Parts that were not understood show as "…". */
 export function english(m) {
   const isMany = (t) => Boolean(t) && (!['one', 'every'].includes(t.count) || (PERSONS.includes(t.noun) && t.noun !== 'it'));
@@ -447,12 +448,16 @@ export const IDEAS = ROOTS.map((c) => c.name);
 
 /** Saved minds may miss ideas that were added since. Nova and Rook coin words for those and settle on one each. Their other words stay as they are. */
 export function catchUp(saved, ideas = IDEAS.filter((n) => !ADDED.includes(n)), random = Math.random) {
-  const missing = IDEAS.filter((n) => !ideas.includes(n)).sort((a, b) => (LAYER[a] ?? 0) - (LAYER[b] ?? 0));
+  const missing = IDEAS.filter((n) => !ideas.includes(n));
   const minds = saved.map((m) => Mind.from({ ...m, words: IDEAS.map((n) => m.words[ideas.indexOf(n)] ?? m.words[0].map(() => -8)) }));
-  if (missing.length) coinWords(minds, missing, random);
-  for (const name of missing) {
-    const c = number[name], agreed = () => minds[0].words.say(c) === minds[1].words.say(c);
-    for (let i = 0; i < 40 || (i < 2000 && !agreed()); i++) { const f = minds[i % 2].words.say(c, random); minds[i % 2].words.reward(c, f, 0.1); minds[1 - (i % 2)].words.learn(c, f, 0.25); }
+  // Layer by layer, because a new word can be made from another new word.
+  for (let layer = 0; layer <= LAYERS; layer++) {
+    const names = missing.filter((n) => (LAYER[n] ?? 0) === layer);
+    if (names.length) coinWords(minds, names, random);
+    for (const name of names) {
+      const c = number[name], agreed = () => minds[0].words.say(c) === minds[1].words.say(c);
+      for (let i = 0; i < 40 || (i < 2000 && !agreed()); i++) { const f = minds[i % 2].words.say(c, random); minds[i % 2].words.reward(c, f, 0.1); minds[1 - (i % 2)].words.learn(c, f, 0.25); }
+    }
   }
   return minds;
 }

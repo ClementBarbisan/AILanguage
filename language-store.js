@@ -2,7 +2,7 @@
 // The page never receives a meaning until a human has found it.
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
-import { IDEAS, Mind, NAMES, TESTS, english, catchUp, randomMeaning, understood } from './language.js';
+import { IDEAS, Mind, NAMES, PERSONS, TESTS, english, catchUp, randomMeaning, understood } from './language.js';
 import { Evolution, effort } from './evolution.js';
 import { PER_TOPIC, TOPICS, think } from './thinker.js';
 import { WORLD, compare } from './translation.js';
@@ -14,17 +14,26 @@ const HUMAN = 2; // in the archive: 0 is Nova, 1 is Rook
 const tokens = (v) => text(v, 1200).toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const VERSION = 3; // 3: long sentences, words made from other words. Older languages can not carry what they think now.
-const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, paused: false, sample: [], sessions: [], efforts: [], log: [], asked: [], notes: {}, nextId: 1 };
+const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, paused: false, sample: [], sessions: [], efforts: [], log: [], notes: {}, nextId: 1 };
 
 /** What can be drawn. The page shows these only as pictures. */
 export const SCENE = {
-  noun: ['human', 'child', 'machine', 'world', 'thing', 'path', 'word', 'house', 'gift', 'journey', 'death', 'nature', 'time', 'love', 'idea', 'dream', 'soul', 'power'], count: ['one', 'two', 'three', 'many'], size: ['normal', 'small', 'big'],
-  alone: ['exist', 'grow', 'learn', 'die', 'talk', 'suffer'], together: ['have', 'follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember'],
+  noun: ['I', 'you', 'human', 'child', 'machine', 'world', 'thing', 'path', 'word', 'house', 'gift', 'journey', 'death', 'nature', 'time', 'love', 'idea', 'dream', 'soul', 'power',
+    'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison'], count: ['one', 'two', 'three', 'many'], size: ['normal', 'small', 'big'],
+  quality: ['plain', 'good', 'bad', 'new', 'old', 'free', 'strange', 'brave'],
+  alone: ['exist', 'grow', 'learn', 'die', 'talk', 'suffer', 'laugh'], together: ['have', 'follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember', 'greet', 'help', 'want', 'destroy'],
 };
-const MAX_ASKED = 60;
-function sceneMeaning({ subject, verb, object, not }) {
-  const noun = (t) => t && { noun: t.noun, count: t.count, size: t.size === 'normal' ? null : t.size, quality: null, who: null, of: null };
-  return { subject: noun(subject), verb, object: noun(object), clause: null, tense: 'present', not, question: false, prep: null, link: null };
+/** Only what can be drawn is accepted. "I" and "you" have no number, size or sign. */
+function cleanScene(scene) {
+  const choose = (list, v) => { if (!list.includes(v)) throw new Error('That can not be drawn.'); return v; };
+  const thing = (t) => (PERSONS.includes(choose(SCENE.noun, t?.noun)) ? { noun: t.noun, count: 'one', size: 'normal', quality: 'plain' }
+    : { noun: t.noun, count: choose(SCENE.count, t.count), size: choose(SCENE.size, t.size), quality: choose(SCENE.quality, t.quality ?? 'plain') });
+  const verb = choose([...SCENE.alone, ...SCENE.together], scene?.verb);
+  return { subject: thing(scene.subject), verb, object: SCENE.together.includes(verb) ? thing(scene.object) : null, not: scene.not === true, question: scene.question === true };
+}
+function sceneMeaning({ subject, verb, object, not, question = false }) {
+  const noun = (t) => t && { noun: t.noun, count: t.count, size: t.size === 'normal' ? null : t.size, quality: (t.quality ?? 'plain') === 'plain' ? null : t.quality, who: null, of: null };
+  return { subject: noun(subject), verb, object: noun(object), clause: null, tense: 'present', not, question, prep: null, link: null };
 }
 
 export class LanguageStore {
@@ -42,7 +51,7 @@ export class LanguageStore {
     this.data = { ...structuredClone(EMPTY), ...saved };
     const behind = saved.minds && String(saved.ideas) !== String(IDEAS);
     if (behind) { // the app knows new ideas: they get words, and the language stays
-      fs.copyFileSync(file, new URL(`${file.href}.before-new-words`));
+      fs.copyFileSync(file, new URL(`${file.href}.before-${IDEAS.length}-ideas`));
       this.data.minds = JSON.parse(JSON.stringify(catchUp(saved.minds, saved.ideas)));
       const open = Object.values(this.data.evolution.open ?? {}).map((o) => (o.kind === 'words' ? { ...o, id: IDEAS.indexOf(o.name) } : o));
       this.data.evolution.open = Object.fromEntries(open.map((o) => [`${o.kind}:${o.id}`, o]));
@@ -72,10 +81,10 @@ export class LanguageStore {
   state() {
     const { sessions, efforts, log, notes } = this.data;
     return {
-      ready: Boolean(this.minds), training: this.training, error: this.error, names: NAMES, world: WORLD, scene: SCENE, asked: this.answers(), notes, efforts, sessions: sessions.length,
+      ready: Boolean(this.minds), training: this.training, error: this.error, names: NAMES, world: WORLD, scene: SCENE, notes, efforts, sessions: sessions.length,
       exchanges: this.evolution?.exchanges ?? 0, topic: this.data.debate?.topic, chosen: Boolean(this.data.debate?.chosen), thinking: Boolean(this.thinking), notice: this.notice, paused: this.data.paused,
       changes: (this.evolution?.changes ?? []).map((c) => (c.kind === 'rules' ? { rule: true, by: c.by, at: c.at } : { from: c.from, to: c.to, by: c.by, at: c.at })),
-      log: log.map(({ id, who, session, topic, words, ok, whole, meaning, solved, best, tries }) => ({ id, who, session, topic, words, ok, whole: who === HUMAN ? whole : undefined, solved, best, tries, english: solved ? english(meaning) : undefined })),
+      log: log.map(({ scene, id, who, session, topic, words, ok, whole, meaning, solved, best, tries }) => ({ id, who, session, topic, words: scene ? [] : words, ok, whole: who === HUMAN ? whole : undefined, solved, best, tries, english: solved ? english(meaning) : undefined, scene })),
     };
   }
 
@@ -159,39 +168,20 @@ export class LanguageStore {
     } finally { this.thinking = null; done(); }
   }
 
-  /** A human points at a scene, and both describe it. This does not change the language. */
-  ask(scene) {
-    this.need();
-    const choose = (list, v) => { if (!list.includes(v)) throw new Error('That can not be drawn.'); return v; };
-    const thing = (t) => ({ noun: choose(SCENE.noun, t?.noun), count: choose(SCENE.count, t.count), size: choose(SCENE.size, t.size) });
-    const verb = choose([...SCENE.alone, ...SCENE.together], scene?.verb), clean = { subject: thing(scene.subject), verb, object: SCENE.together.includes(verb) ? thing(scene.object) : null, not: scene.not === true };
-    const meaning = sceneMeaning(clean);
-    const answer = { id: this.data.nextId++, at: Date.now(), exchange: this.evolution.exchanges, session: this.data.sessions.length, scene: clean, words: this.minds.map((m) => m.speak(meaning).sentence) };
-    this.data.asked = [...this.data.asked, answer].slice(-MAX_ASKED);
-    this.save();
-    return { ...answer, gone: [[], []], order: [false, false] };
-  }
-  /** Earlier answers, with the words that Nova or Rook would no longer use for that scene. */
-  answers() {
-    if (!this.minds) return this.data.asked;
-    const key = `${this.evolution.exchanges} ${this.data.sessions.length} ${this.data.asked.at(-1)?.id}`;
-    if (this.compared?.key !== key) {
-      this.compared = { key, list: this.data.asked.map((a) => {
-        const now = this.minds.map((m) => m.speak(sceneMeaning(a.scene)).sentence), gone = a.words.map((w, i) => w.filter((x) => !now[i].includes(x)));
-        return { ...a, gone, order: a.words.map((w, i) => !gone[i].length && String(w) !== String(now[i])) };
-      }) };
-    }
-    return this.compared.list;
-  }
-
   /** A human joins the conversation, in their language only. Each of the two understands what it can. */
-  join(sentence) {
+  join(sentence, scene) {
     this.need();
     const words = tokens(sentence);
     if (!words.length) throw new Error('Write a sentence in their language first.');
     const d = this.subject(), heard = this.minds.map((m) => m.understand(words)), known = this.minds.map((m) => words.some((w) => m.analyse(w)));
-    this.data.log.push({ id: this.data.nextId++, at: Date.now(), who: HUMAN, session: this.data.sessions.length, debate: d.id, topic: d.topic, words, heard: heard.map((h, i) => (known[i] ? english(h.meaning) : '')), whole: heard.map((h) => h.whole), solved: false, best: 0, tries: 1 });
+    this.data.log.push({ id: this.data.nextId++, at: Date.now(), who: HUMAN, session: this.data.sessions.length, debate: d.id, topic: d.topic, words, heard: heard.map((h, i) => (known[i] ? english(h.meaning) : '')), whole: heard.map((h) => h.whole), solved: false, best: 0, tries: 1, scene });
     this.save();
+  }
+  /** A human says something in pictures. It reaches them in the words of the one who will answer, but the page only shows the picture. */
+  send(scene) {
+    this.need();
+    const clean = cleanScene(scene), last = this.data.log.findLast((m) => m.who !== HUMAN);
+    this.join(this.minds[last ? 1 - last.who : 0].speak(sceneMeaning(clean)).sentence.join(' '), clean);
   }
   /** Makes sure that someone answers the human. */
   async answer() {

@@ -76,6 +76,7 @@ export function readEnglish(text) {
   }
   function finish(m, circumstance, subject) {
     const need = needs(m.verb);
+    if (circumstance && need === 'nothing' && ((NOUNS.has(w[i]) && !VERBS.has(w[i])) || ADJECTIVES.has(w[i]) || AMOUNTS[w[i]] || OWNERS[w[i]] || ['a', 'an', 'the'].includes(w[i]))) fail(`"${m.verb}" can not have an object: use another verb`);
     if (m.verb === 'change' && subject && (i >= w.length || w[i] === ',' || JOINTS[w[i]] || CONCEPTS.prep.includes(w[i]))) { // "the mind changes": it changes itself
       m.object = { noun: PERSONS.includes(subject.noun) ? subject.noun : subject.count === 'one' || subject.count === 'every' ? 'it' : 'they', size: null, quality: null, count: 'one', who: null, of: null };
     } else if (need === 'thing') { if (i >= w.length || CONCEPTS.prep.includes(w[i]) || w[i] === ',' || JOINTS[w[i]]) fail(`"${m.verb}" needs an object`); m.object = thing(false, ['be', 'become'].includes(m.verb)); }

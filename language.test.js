@@ -107,6 +107,7 @@ test('plain English is read exactly, and refused when it can not be said', () =>
   says('They talk with the child, and the human thanked us for a home.', 'They talk with the child, and the human thanked us for a house.');
   says('We are free, but banana, so life has meaning.', 'We are a free thing, so life has a meaning.');
   assert.throws(() => readMost('We eat bananas.'), /do not exist in your language: eat, bananas/);
+  assert.throws(() => readMost('The body can exist love.'), /"exist" can not have an object/);
   assert.throws(() => readMost('We need because life grows.'), /needs an object/);
 });
 
@@ -158,17 +159,17 @@ test('they debate through the language, meanings stay secret, and everything sur
   assert.deepEqual([s.log.length, s.log[0].english, s.log[0].tries, s.log[1].solved, s.notes.kato, s.exchanges], [4, english(first.meaning), 2, false, 'mind?', 124]);
 
   // A language saved before some ideas existed gets words for them, and keeps all others.
-  const early = JSON.parse(fs.readFileSync(file, 'utf8')), added = ['gift', 'house', 'journey', 'talk', 'thank'], olds = pathToFileURL(path.join(dir, 'early.json'));
-  const spokenBefore = Object.fromEntries(early.ideas.map((n, i) => [n, a.minds.map((m) => m.words.forms[m.words.say(i)])]));
+  const early = JSON.parse(fs.readFileSync(file, 'utf8')), added = ['gift', 'house', 'journey', 'talk', 'thank', 'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison', 'greet', 'help', 'want', 'destroy', 'laugh', 'strange', 'brave'], olds = pathToFileURL(path.join(dir, 'early.json'));
+  const strongest = (w) => w.indexOf(Math.max(...w)), habits = Object.fromEntries(early.ideas.map((n, i) => [n, early.minds.map((m) => strongest(m.words[i]))]));
   for (const m of early.minds) m.words = m.words.filter((_, i) => !added.includes(early.ideas[i]));
   early.evolution.open = { 'words:0': { kind: 'words', id: 0, name: 'be', from: 'x', to: 'y', by: 0, since: 0, saves: 0 } };
   delete early.ideas;
   fs.writeFileSync(olds, JSON.stringify(early));
   const grown = new LanguageStore(olds, 16, thinker), { concepts } = grown.minds[0].words;
-  concepts.forEach(({ name }, i) => { const now = grown.minds.map((m) => m.words.forms[m.words.say(i)]); if (added.includes(name)) assert.equal(now[0], now[1], name); else assert.deepEqual(now, spokenBefore[name], name); });
+  concepts.forEach(({ name }, i) => { const { words } = grown.minds[0]; if (added.includes(name)) assert.equal(words.say(i), grown.minds[1].words.say(i), name); else assert.deepEqual(grown.minds.map((m) => strongest(m.words.weights[i])), habits[name], name); });
   assert.equal(concepts[Object.values(grown.data.evolution.open)[0].id].name, 'be');
   assert.ok(understood(grown.minds, TESTS.known, 300) > 0.9);
-  assert.ok(fs.existsSync(new URL(`${olds.href}.before-new-words`)));
+  assert.ok(fs.existsSync(new URL(`${olds.href}.before-${concepts.length}-ideas`)));
   const again = new LanguageStore(olds, 16, thinker);
   assert.deepEqual(again.minds.map((m) => m.words.forms.length), grown.minds.map((m) => m.words.forms.length), 'the words are coined only once');
 
@@ -184,24 +185,19 @@ test('they debate through the language, meanings stay secret, and everything sur
   b.choose('');
   assert.ok(!b.state().chosen && TOPICS.includes(b.state().topic));
 
-  // Both describe a scene that a human points at. The language stays as it is, and the answer holds no English.
-  const spoken = b.state().exchanges, one = { noun: 'machine', count: 'two', size: 'big' };
-  const answer = b.ask({ subject: one, verb: 'follow', object: { noun: 'child', count: 'one', size: 'normal' }, not: true });
-  assert.deepEqual(b.minds.map((m, i) => english(m.understand(answer.words[i]).meaning)), Array(2).fill('The two big machines do not follow the child.'));
-  assert.equal(b.ask({ subject: one, verb: 'grow', object: { noun: 'nonsense' } }).scene.object, null);
-  for (const verb of [...SCENE.alone, ...SCENE.together]) for (const noun of SCENE.noun) assert.ok(b.ask({ subject: { ...one, noun }, verb, object: one }).words[0].length > 1);
-  assert.throws(() => b.ask({ subject: { ...one, noun: 'meaning' }, verb: 'grow' }), /can not be drawn/);
-  assert.throws(() => b.ask({}), /can not be drawn/);
+  // Whatever can be drawn can be said to them. That alone does not change the language.
+  const spoken = b.state().exchanges, one = { noun: 'machine', count: 'two', size: 'big' }, start = b.data.log.length;
+  const say = (scene) => { b.send(scene); return b.data.log.at(-1); };
+  assert.equal(say({ subject: { ...one, quality: 'strange' }, verb: 'greet', object: { noun: 'enemy', count: 'many', size: 'normal', quality: 'brave' }, not: true }).heard[1 - b.data.log[start - 1].who], 'The two big strange machines do not greet many brave enemies.');
+  assert.equal(say({ subject: one, verb: 'grow', object: { noun: 'nonsense' } }).scene.object, null);
+  b.save = () => {}; // hundreds of scenes: save once, after the last
+  for (const verb of [...SCENE.alone, ...SCENE.together]) for (const noun of SCENE.noun) assert.ok(say({ subject: { ...one, noun }, verb, object: one }).words.length > 1);
+  delete b.save;
+  assert.throws(() => b.send({ subject: { ...one, noun: 'meaning' }, verb: 'grow' }), /can not be drawn/);
+  assert.throws(() => b.send({}), /can not be drawn/);
   assert.equal(b.state().exchanges, spoken);
-  assert.equal(new LanguageStore(file, 16, thinker).state().asked.length, 60);
-  // Later, answers show which words went out of use.
-  assert.ok(b.state().asked.every((x) => !x.gone.flat().length && !x.order.includes(true)));
-  b.ask({ subject: { noun: 'path', count: 'one', size: 'normal' }, verb: 'exist' });
-  const { words } = b.minds[0], path_ = words.concepts.findIndex((c) => c.name === 'path'), old = words.forms[words.say(path_)], spare = words.forms.findIndex((_, f) => words.concepts.every((_, c) => words.say(c) !== f && b.minds[1].words.say(c) !== f));
-  words.weights[path_].fill(-8); words.weights[path_][spare] = 8;
-  b.chat(1);
-  const changed = b.state().asked.at(-1);
-  assert.ok(changed.gone[0].some((w) => w.includes(old)) && !changed.gone[1].length);
+  b.data.log.length = start;
+  b.save();
 
   // In the background: not right after a talk, not while paused. Mostly small talk, now and then a message.
   const messages = b.state().log.length;
@@ -231,6 +227,16 @@ test('they debate through the language, meanings stay secret, and everything sur
   assert.ok(mine.whole[0] && !JSON.stringify(mine).includes('heard'));
   assert.deepEqual(asked.at(-1).history.at(-1), { who: 2, text: b.data.log.at(-2).heard[reply.who], clear: mine.whole[reply.who] });
   assert.throws(() => b.test(mine.id, 'x'), /no longer/);
+  // The same in pictures: the one who answers understands all of it.
+  const at = b.data.log.length, picture = { subject: { noun: 'you', count: 'many', size: 'big', quality: 'old' }, verb: 'want', object: { noun: 'war', count: 'one', size: 'normal' }, question: true };
+  assert.throws(() => b.send({ ...picture, verb: 'say' }), /can not be drawn/);
+  b.send(picture);
+  await b.answer();
+  const [shown, back] = b.data.log.slice(at);
+  assert.deepEqual([shown.who, shown.scene.subject.count, shown.scene.question, shown.heard[back.who], back.who < 2, back.scene], [2, 'one', true, 'Do you want war?', true, undefined]);
+  assert.deepEqual(asked.at(-1).history.at(-1), { who: 2, text: 'Do you want war?', clear: true });
+  assert.ok(!JSON.stringify(b.state().log.slice(at)).includes('Do you want'));
+  assert.ok(shown.words.length && !b.state().log[at].words.length, 'the page gets the picture, not the words');
   b.join('zzzz');
   assert.deepEqual(b.data.log.at(-1).heard, ['', '']);
 

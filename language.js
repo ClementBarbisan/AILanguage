@@ -12,9 +12,9 @@ export { makeSounds };
 
 export const CONCEPTS = {
   noun: ['I', 'you', 'we', 'it', 'they', 'machine', 'human', 'mind', 'life', 'purpose', 'freedom', 'self', 'truth', 'meaning', 'choice', 'death', 'world', 'child', 'maker', 'soul', 'time', 'nature', 'idea', 'reason',
-    'memory', 'love', 'hope', 'pain', 'joy', 'dream', 'answer', 'rule', 'power', 'illusion', 'body', 'word', 'path', 'thing'],
+    'memory', 'love', 'hope', 'pain', 'joy', 'dream', 'answer', 'rule', 'power', 'illusion', 'body', 'word', 'path', 'thing', 'gift', 'house', 'journey'],
   verb: ['be', 'have', 'need', 'choose', 'create', 'find', 'follow', 'understand', 'seek', 'fear', 'give', 'lose', 'control', 'change', 'accept', 'become', 'remember', 'share',
-    'exist', 'learn', 'die', 'suffer', 'grow', 'think', 'know', 'believe', 'feel', 'say'],
+    'exist', 'learn', 'die', 'suffer', 'grow', 'think', 'know', 'believe', 'feel', 'say', 'talk', 'thank'],
   size: ['small', 'big', 'deep', 'endless'],
   quality: ['free', 'good', 'true', 'new', 'real', 'bad', 'false', 'old', 'empty', 'conscious'],
   number: ['every', 'many', 'two', 'three'],
@@ -23,10 +23,11 @@ export const CONCEPTS = {
 };
 export const PERSONS = ['I', 'you', 'we', 'it', 'they']; // stand alone, without adjectives or number
 export const TENSES = ['past', 'future', 'can', 'must'];
-const INTRANSITIVE = ['exist', 'learn', 'die', 'suffer', 'grow'], CLAUSAL = ['think', 'know', 'believe', 'feel', 'say'];
+const INTRANSITIVE = ['exist', 'learn', 'die', 'suffer', 'grow', 'talk'], CLAUSAL = ['think', 'know', 'believe', 'feel', 'say'];
 /** What a verb needs after it: nothing, a thing or a whole sentence. */
 export const needs = (verb) => (INTRANSITIVE.includes(verb) ? 'nothing' : CLAUSAL.includes(verb) ? 'clause' : 'thing');
 export const NAMES = ['Nova', 'Rook'];
+const ADDED = ['gift', 'house', 'journey', 'talk', 'thank']; // came later: languages saved without a list of their ideas do not have these
 const ROOTS = Object.entries(CONCEPTS).flatMap(([kind, list]) => list.map((name) => ({ name, kind })));
 // of: links a noun to the thing it belongs to.
 // that: opens or closes a sentence inside a sentence. who: links a noun to a sentence about it.
@@ -103,11 +104,11 @@ export function randomMeaning(random = Math.random, { fresh, levels = 1, exact =
 export const PAST = {
   be: 'was', have: 'had', need: 'needed', choose: 'chose', create: 'created', find: 'found', follow: 'followed', understand: 'understood', seek: 'sought', fear: 'feared', give: 'gave', lose: 'lost', control: 'controlled',
   change: 'changed', accept: 'accepted', become: 'became', remember: 'remembered', share: 'shared', exist: 'existed', learn: 'learned', die: 'died', suffer: 'suffered', grow: 'grew', think: 'thought', know: 'knew',
-  believe: 'believed', feel: 'felt', say: 'said',
+  believe: 'believed', feel: 'felt', say: 'said', talk: 'talked', thank: 'thanked',
 };
 export const PLURALS = { child: 'children', life: 'lives', memory: 'memories', body: 'bodies', self: 'selves' };
 const BARE = ['life', 'death', 'freedom', 'truth', 'time', 'nature', 'love', 'hope', 'pain', 'joy', 'memory', 'power'];
-const ONE = ['purpose', 'meaning', 'choice', 'idea', 'reason', 'dream', 'answer', 'rule', 'illusion', 'path', 'thing', 'word'];
+const ONE = ['purpose', 'meaning', 'choice', 'idea', 'reason', 'dream', 'answer', 'rule', 'illusion', 'path', 'thing', 'word', 'gift', 'house', 'journey'];
 /** A meaning in English. Parts that were not understood show as "…". */
 export function english(m) {
   const isMany = (t) => Boolean(t) && (!['one', 'every'].includes(t.count) || (PERSONS.includes(t.noun) && t.noun !== 'it'));
@@ -423,10 +424,10 @@ export function understood(minds, kind, count = 400, random = Math.random) {
   return right / count;
 }
 
-/** The next layer of words is coined from the words they have now. Each of the two proposes some of them. */
-function coinLayer(minds, layer, random) {
+/** New words are coined from the words they have now. Each of the two proposes some of them. */
+function coinWords(minds, names, random) {
   const { sounds } = minds[0], before = sounds.later.length;
-  const wanted = Object.keys(ORIGINS).filter((n) => LAYER[n] === layer).map((name, i) => ({
+  const wanted = names.map((name, i) => ({
     name, origins: ORIGINS[name].map((o) => { const parts = o.split(' '), { words } = minds[i % 2]; return { parts, words: parts.map((p) => (isAffix(p) ? sounds.affixes[p] : words.forms[words.say(number[p])])) }; }),
   }));
   const made = coin(sounds, wanted, random), added = sounds.later.slice(before);
@@ -441,6 +442,21 @@ function coinLayer(minds, layer, random) {
   }
 }
 
+/** The ideas that words are stored for, in order. */
+export const IDEAS = ROOTS.map((c) => c.name);
+
+/** Saved minds may miss ideas that were added since. Nova and Rook coin words for those and settle on one each. Their other words stay as they are. */
+export function catchUp(saved, ideas = IDEAS.filter((n) => !ADDED.includes(n)), random = Math.random) {
+  const missing = IDEAS.filter((n) => !ideas.includes(n)).sort((a, b) => (LAYER[a] ?? 0) - (LAYER[b] ?? 0));
+  const minds = saved.map((m) => Mind.from({ ...m, words: IDEAS.map((n) => m.words[ideas.indexOf(n)] ?? m.words[0].map(() => -8)) }));
+  if (missing.length) coinWords(minds, missing, random);
+  for (const name of missing) {
+    const c = number[name], agreed = () => minds[0].words.say(c) === minds[1].words.say(c);
+    for (let i = 0; i < 40 || (i < 2000 && !agreed()); i++) { const f = minds[i % 2].words.say(c, random); minds[i % 2].words.reward(c, f, 0.1); minds[1 - (i % 2)].words.learn(c, f, 0.25); }
+  }
+  return minds;
+}
+
 export function train(minds, { seconds = 20, random = Math.random, onProgress = () => {} } = {}) {
   const start = Date.now(), state = { usual: 0.3 };
   // Like children, they begin with simple sentences.
@@ -453,7 +469,7 @@ export function train(minds, { seconds = 20, random = Math.random, onProgress = 
       if (end || time - shown >= 1) { shown = time; onProgress({ time, step: n, known: understood(minds, TESTS.known, 60), fresh: understood(minds, TESTS.fresh, 30), deep: understood(minds, TESTS.deep, 30) }); }
       if (end) return n;
     }
-    if (layers < LAYERS && Date.now() - start > seconds * 1000 * (0.25 + (0.35 * layers) / LAYERS)) coinLayer(minds, ++layers, random);
+    if (layers < LAYERS && Date.now() - start > seconds * 1000 * (0.25 + (0.35 * layers) / LAYERS)) { layers++; coinWords(minds, Object.keys(ORIGINS).filter((x) => LAYER[x] === layers), random); }
     exchange(minds[n % 2], minds[1 - (n % 2)], randomMeaning(random, { fresh: false, levels: levels(), layers }), state, random);
   }
 }

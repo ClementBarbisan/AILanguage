@@ -2,7 +2,7 @@
 // The page never receives a meaning until a human has found it.
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
-import { Mind, NAMES, TESTS, english, randomMeaning, understood } from './language.js';
+import { IDEAS, Mind, NAMES, TESTS, english, catchUp, randomMeaning, understood } from './language.js';
 import { Evolution, effort } from './evolution.js';
 import { PER_TOPIC, TOPICS, think } from './thinker.js';
 import { WORLD, compare } from './translation.js';
@@ -18,8 +18,8 @@ const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, paus
 
 /** What can be drawn. The page shows these only as pictures. */
 export const SCENE = {
-  noun: ['human', 'child', 'machine', 'world', 'thing', 'path', 'word'], count: ['one', 'two', 'three', 'many'], size: ['normal', 'small', 'big'],
-  alone: ['exist', 'grow', 'learn', 'die'], together: ['have', 'follow', 'find', 'create', 'fear'],
+  noun: ['human', 'child', 'machine', 'world', 'thing', 'path', 'word', 'house', 'gift', 'journey', 'death', 'nature', 'time', 'love', 'idea', 'dream', 'soul', 'power'], count: ['one', 'two', 'three', 'many'], size: ['normal', 'small', 'big'],
+  alone: ['exist', 'grow', 'learn', 'die', 'talk', 'suffer'], together: ['have', 'follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember'],
 };
 const MAX_ASKED = 60;
 function sceneMeaning({ subject, verb, object, not }) {
@@ -40,7 +40,15 @@ export class LanguageStore {
       saved = {};
     }
     this.data = { ...structuredClone(EMPTY), ...saved };
+    const behind = saved.minds && String(saved.ideas) !== String(IDEAS);
+    if (behind) { // the app knows new ideas: they get words, and the language stays
+      fs.copyFileSync(file, new URL(`${file.href}.before-new-words`));
+      this.data.minds = JSON.parse(JSON.stringify(catchUp(saved.minds, saved.ideas)));
+      const open = Object.values(this.data.evolution.open ?? {}).map((o) => (o.kind === 'words' ? { ...o, id: IDEAS.indexOf(o.name) } : o));
+      this.data.evolution.open = Object.fromEntries(open.map((o) => [`${o.kind}:${o.id}`, o]));
+    }
     this.load();
+    if (behind) this.save();
   }
 
   load() {
@@ -49,7 +57,7 @@ export class LanguageStore {
   }
 
   save() {
-    if (this.minds) { this.data.minds = this.minds; this.data.evolution = this.evolution; }
+    if (this.minds) { this.data.minds = this.minds; this.data.evolution = this.evolution; this.data.ideas = IDEAS; }
     // Write next to it, then swap, so a crash cannot leave a half-written file.
     const next = new URL(`${this.file.href}.new`);
     fs.writeFileSync(next, JSON.stringify(this.data));
@@ -190,11 +198,11 @@ export class LanguageStore {
     try { while (this.data.log.at(-1)?.who === HUMAN && !this.training) await this.talk(QUIET); } catch (e) { this.notice = e.message; }
   }
 
-  /** Called by the server every minute, also when nobody is watching. busy: the computer is needed for something else. */
-  async background(quietFor = 45000, busy = false) {
+  /** Called by the server every minute, also when nobody is watching. */
+  async background(quietFor = 45000) {
     if (!this.minds || this.training || this.thinking || this.data.paused || Date.now() - (this.talked ?? 0) < quietFor) return false;
     this.minutes = (this.minutes ?? 0) + 1;
-    if (this.minutes % SPEAK_EVERY || busy) { this.chat(QUIET); this.measure(); this.save(); return true; }
+    if (this.minutes % SPEAK_EVERY) { this.chat(QUIET); this.measure(); this.save(); return true; }
     try { return await this.talk(QUIET, '20s'); } catch (e) { this.notice = e.message; return false; }
   }
 

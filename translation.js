@@ -6,7 +6,7 @@ const add = (list, extra) => list.split(' ').forEach((pair) => { const [form, ba
 for (const n of CONCEPTS.noun) LOOKUP.set(PLURALS[n] ?? `${n}s`, [n, 'PLURAL']);
 for (const v of CONCEPTS.verb) { LOOKUP.set(`${v}s`, [v]); LOOKUP.set(PAST[v], ['PAST', v]); }
 LOOKUP.set('were', ['PAST', 'be']);
-add('has:have is:be are:be am:be i:I me:I us:we them:they of:OF ai:machine creator:maker large:big great:big little:small therefore:so 2:two 3:three all:every each:every', []);
+add('has:have is:be are:be am:be i:I me:I us:we them:they of:OF ai:machine creator:maker large:big great:big little:small therefore:so home:house trip:journey present:gift 2:two 3:three all:every each:every', []);
 add('my:I your:you our:we its:it their:they', ['OF']);
 const IGNORE = new Set('the a an some several do does that who which'.split(' '));
 

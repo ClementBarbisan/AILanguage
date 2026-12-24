@@ -42,6 +42,9 @@ try {
   $files = @(Get-ChildItem $source -File | Where-Object { ($_.Extension -in '.js', '.html' -and $_.Name -notlike '*.test.js') -or $_.Name -in 'package.json', 'README.md' })
   $files += Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Name -in 'IATalk.cmd', 'start.ps1', 'autostart.ps1', 'uninstall.ps1' }
   if ((Resolve-Path $Target).Path.TrimEnd('\') -ne (Resolve-Path $source).Path.TrimEnd('\')) { $files | Copy-Item -Destination $Target -Force }
+  # Files of an older version that the app no longer has.
+  $list = Join-Path $Target 'installed-files.txt'
+  if (Test-Path $list) { Get-Content $list | Where-Object { $_ -and $_ -notmatch '[\\/]' -and $_ -notin $files.Name } | ForEach-Object { Remove-Item (Join-Path $Target $_) -Force -ErrorAction SilentlyContinue } }
   $files.Name | Set-Content (Join-Path $Target 'installed-files.txt') -Encoding ASCII
   Write-Host 'The app is copied.'
   if ($FilesOnly) { exit 0 }

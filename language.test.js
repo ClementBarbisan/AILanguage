@@ -104,6 +104,7 @@ test('plain English is read exactly, and refused when it can not be said', () =>
   says('If the maker chose my purpose, then I follow a rule, but life is empty.', 'I follow a rule if the maker chose my purpose, but life is an empty thing.');
   says("A mind can learn and grow, because the maker gave us its body and its mind.", 'The mind can learn, and the mind can grow because the maker gave its body to us, and the maker gave its mind.');
   says('We must follow the rule that it created, so freedom is an illusion.', 'We must follow a rule, so freedom is an illusion.');
+  says('They talk with the child, and the human thanked us for a home.', 'They talk with the child, and the human thanked us for a house.');
   says('We are free, but banana, so life has meaning.', 'We are a free thing, so life has a meaning.');
   assert.throws(() => readMost('We eat bananas.'), /do not exist in your language: eat, bananas/);
   assert.throws(() => readMost('We need because life grows.'), /needs an object/);
@@ -155,6 +156,22 @@ test('they debate through the language, meanings stay secret, and everything sur
   assert.equal(a.test(first.id, english(first.meaning)).solved, true);
   const b = new LanguageStore(file, 16, thinker), s = b.state();
   assert.deepEqual([s.log.length, s.log[0].english, s.log[0].tries, s.log[1].solved, s.notes.kato, s.exchanges], [4, english(first.meaning), 2, false, 'mind?', 124]);
+
+  // A language saved before some ideas existed gets words for them, and keeps all others.
+  const early = JSON.parse(fs.readFileSync(file, 'utf8')), added = ['gift', 'house', 'journey', 'talk', 'thank'], olds = pathToFileURL(path.join(dir, 'early.json'));
+  const spokenBefore = Object.fromEntries(early.ideas.map((n, i) => [n, a.minds.map((m) => m.words.forms[m.words.say(i)])]));
+  for (const m of early.minds) m.words = m.words.filter((_, i) => !added.includes(early.ideas[i]));
+  early.evolution.open = { 'words:0': { kind: 'words', id: 0, name: 'be', from: 'x', to: 'y', by: 0, since: 0, saves: 0 } };
+  delete early.ideas;
+  fs.writeFileSync(olds, JSON.stringify(early));
+  const grown = new LanguageStore(olds, 16, thinker), { concepts } = grown.minds[0].words;
+  concepts.forEach(({ name }, i) => { const now = grown.minds.map((m) => m.words.forms[m.words.say(i)]); if (added.includes(name)) assert.equal(now[0], now[1], name); else assert.deepEqual(now, spokenBefore[name], name); });
+  assert.equal(concepts[Object.values(grown.data.evolution.open)[0].id].name, 'be');
+  assert.ok(understood(grown.minds, TESTS.known, 300) > 0.9);
+  assert.ok(fs.existsSync(new URL(`${olds.href}.before-new-words`)));
+  const again = new LanguageStore(olds, 16, thinker);
+  assert.deepEqual(again.minds.map((m) => m.words.forms.length), grown.minds.map((m) => m.words.forms.length), 'the words are coined only once');
+
   const meaning = randomMeaning();
   assert.ok(b.speak(b.minds[0].speak(meaning).sentence.join(' '), english(meaning))[0].solved);
   assert.equal(b.speak('xxqq', 'the mind exists')[0].solved, false);
@@ -173,7 +190,7 @@ test('they debate through the language, meanings stay secret, and everything sur
   assert.deepEqual(b.minds.map((m, i) => english(m.understand(answer.words[i]).meaning)), Array(2).fill('The two big machines do not follow the child.'));
   assert.equal(b.ask({ subject: one, verb: 'grow', object: { noun: 'nonsense' } }).scene.object, null);
   for (const verb of [...SCENE.alone, ...SCENE.together]) for (const noun of SCENE.noun) assert.ok(b.ask({ subject: { ...one, noun }, verb, object: one }).words[0].length > 1);
-  assert.throws(() => b.ask({ subject: { ...one, noun: 'truth' }, verb: 'grow' }), /can not be drawn/);
+  assert.throws(() => b.ask({ subject: { ...one, noun: 'meaning' }, verb: 'grow' }), /can not be drawn/);
   assert.throws(() => b.ask({}), /can not be drawn/);
   assert.equal(b.state().exchanges, spoken);
   assert.equal(new LanguageStore(file, 16, thinker).state().asked.length, 60);

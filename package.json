@@ -2,7 +2,7 @@
   "name": "iatalk",
   "version": "1.0.0",
   "private": true,
-  "description": "Two local AIs that talk to each other to solve a hard task",
+  "description": "Two local AIs that debate in a language they invented, for you to decipher",
   "type": "module",
   "scripts": {
     "start": "node server.js",

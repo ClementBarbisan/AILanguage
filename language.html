@@ -18,7 +18,6 @@
 body { margin: 0; background: var(--page); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 20px; }
 nav { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; margin-bottom: 20px; }
-nav a { color: var(--soft); } nav a[aria-current] { color: var(--ink); font-weight: 600; text-decoration: none; }
 nav b { font-size: 20px; }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; margin-bottom: 16px; }
 h1 { font-size: 22px; margin: 0 0 6px; } h2 { font-size: 17px; margin: 0 0 6px; }
@@ -53,6 +52,7 @@ ul { margin: 0; padding-left: 18px; max-height: 200px; overflow-y: auto; } li { 
 /* The pictures are small night illustrations. Their colours stay the same in light and dark mode. */
 svg.draw { fill: none; stroke: #17152f; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .draw .mark { stroke: #ffd166; stroke-width: 4; } .draw .cross { stroke: #ff5d6c; stroke-width: 9; } .draw .faint { stroke: #b9b2ee; stroke-width: 1.5; stroke-dasharray: 3 7; opacity: .5; }
+.draw .unseen { filter: grayscale(1) brightness(2.2); opacity: .28; }
 .draw .lifeless { filter: grayscale(.8) brightness(.8); }
 .stage, .asked > button { background: linear-gradient(#15173a, #33295f 65%, #6a4377); overflow: hidden; }
 .stage { border-radius: 12px; aspect-ratio: 5 / 2; margin-bottom: 10px; } .pics button { background: linear-gradient(#1e1f49, #3b2f68); border-color: transparent; }
@@ -66,7 +66,7 @@ svg.draw { fill: none; stroke: #17152f; stroke-width: 1.6; stroke-linecap: round
 </head>
 <body>
 <div class="wrap">
-  <nav><b>IATalk</b><a href="/">Problem solving</a><a href="/language" aria-current="page">Crack their language</a></nav>
+  <nav><b>IATalk</b></nav>
 
   <section>
     <h1>Can you crack their language?</h1>
@@ -230,10 +230,11 @@ function drawNotes() {
   }));
 }
 
-/* Pictures. Every figure stands on the ground at 0,0 and is about 60 high. Moods: calm, scared, lifeless, lifting. */
+/* Pictures. Every figure stands on the ground at 0,0 and is about 60 high. Moods: calm, scared, lifeless, lifting, crying, bowing. */
 const face = (x, y, mood, ink = '#2b2147') => ({
   scared: `<g stroke="none"><circle cx="${x - 3.4}" cy="${y}" r="2.7" fill="#fff"/><circle cx="${x + 3.4}" cy="${y}" r="2.7" fill="#fff"/><circle cx="${x - 3.4}" cy="${y}" r="1.1" fill="${ink}"/><circle cx="${x + 3.4}" cy="${y}" r="1.1" fill="${ink}"/><ellipse cx="${x}" cy="${y + 5}" rx="1.5" ry="2" fill="${ink}"/></g>`,
   lifeless: `<path stroke="${ink}" stroke-width="1.3" d="M${x - 5} ${y - 1.5}l3 3m0-3l-3 3M${x + 2} ${y - 1.5}l3 3m0-3l-3 3"/>`,
+  crying: `<g stroke="none"><circle cx="${x - 3.2}" cy="${y}" r="1.3" fill="${ink}"/><circle cx="${x + 3.2}" cy="${y}" r="1.3" fill="${ink}"/><path fill="#5bb8ff" d="M${x - 5} ${y + 1.5}q-2 4 0 5q2-1 0-5M${x + 5} ${y + 1.5}q-2 4 0 5q2-1 0-5"/></g><path stroke="${ink}" stroke-width="1.2" d="M${x - 2.2} ${y + 5}q2.2-2 4.4 0"/>`,
 }[mood] ?? `<g stroke="none" fill="${ink}"><circle cx="${x - 3.2}" cy="${y}" r="1.3"/><circle cx="${x + 3.2}" cy="${y}" r="1.3"/></g><path stroke="${ink}" stroke-width="1.2" d="M${x - 2.2} ${y + 3.6}q2.2 1.8 4.4 0"/>`);
 const FIGURE = {
   human: (m) => `<path stroke="#8f86d6" stroke-width="6" d="M-4.5-18V-3M4.5-18V-3"/><path stroke="#d9694f" stroke-width="5" d="${m === 'lifting' ? 'M-7-37L-15-57M7-37L15-57' : 'M-7-37L-14-21M7-37L14-21'}"/><path fill="#f2856a" d="M-7-42Q0-45 7-42L12-14Q0-10-12-14Z"/><circle fill="#ffe0c2" cx="0" cy="-50" r="9.5"/><path fill="#6b3f4a" d="M-9.5-50Q-11-62 1-61Q11-60 9.5-50Q6-56 0-55.5Q-6-55-9.5-50Z"/>${face(0, -48.5, m)}`,
@@ -243,16 +244,27 @@ const FIGURE = {
   thing: () => '<path fill="#f7c27a" d="M-20-30L-10-42H24L14-30Z"/><path fill="#d98e45" d="M-20-30H14V0H-20Z"/><path fill="#a9652f" d="M14-30L24-42V-12L14 0Z"/><path stroke="none" fill="#fbe3b8" d="M-7-30L3-42H9L-1-30V-20H-7Z"/>',
   path: () => '<path fill="#b9a6e8" d="M-22 0Q-6-18-14-32T-4-56H4Q-6-46 8-32Q22-18 20 0Z"/><path stroke="#fff3d6" stroke-width="2.4" stroke-dasharray="5 6" d="M-1-3Q9-18-3-32T0-53"/>',
   word: () => '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H2L-9-4L-9-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path stroke="#a87fd8" stroke-width="3.4" d="M-14-43H14M-14-32H5"/>',
+  house: () => '<path fill="#a9652f" d="M11-56H18V-40H11Z"/><path fill="#ffe0c2" d="M-21-34H21V0H-21Z"/><path fill="#d9694f" d="M-28-32L0-60L28-32Z"/><path fill="#8a4b2a" d="M-6 0V-19Q0-25 6-19V0Z"/><path fill="#ffd166" d="M-17-26H-9V-17H-17ZM9-26H17V-17H9Z"/>',
+  gift: () => '<path fill="#e0567a" d="M-20-30H20V0H-20Z"/><path fill="#ff7d9b" d="M-24-40H24V-29H-24Z"/><path stroke="none" fill="#ffd166" d="M-4-40H4V0H-4Z"/><path fill="#ffd166" d="M0-41Q-20-40-18-51Q-13-62 0-41Q13-62 18-51Q20-40 0-41Z"/>',
+  journey: () => '<path fill="#fff3d6" d="M-27-44L-9-38L9-44L27-38V0L9-6L-9 0L-27-6Z"/><path stroke="none" fill="#cfe8b8" d="M-9-38L9-44V-6L-9 0Z"/><path stroke-width="1" d="M-9-38V0M9-44V-6"/><path stroke="#4b7bd8" stroke-width="2.6" stroke-dasharray="4 5" d="M-20-10Q-10-28 0-18T16-28"/><circle fill="#4b7bd8" cx="-20" cy="-10" r="3"/><path fill="#ff5d6c" d="M16-27Q5-42 6-50A10 10 0 0 1 26-50Q27-42 16-27Z"/><circle fill="#fff" cx="16" cy="-50" r="3.6"/>',
+  death: () => '<path fill="#79d38a" d="M-28 0Q-20-9 0-8Q20-9 28 0Z"/><path fill="#a9b2cc" d="M-18-4V-40Q-18-59 0-59Q18-59 18-40V-4Z"/><path stroke="#5b6386" stroke-width="4" d="M0-48V-22M-9-39H9"/>',
+  nature: () => '<path fill="#8a4b2a" d="M-5 0L-3-24H3L5 0Z"/><path fill="#58b86c" d="M-12-20Q-27-22-22-35Q-23-47-11-48Q-5-61 7-55Q19-55 19-43Q28-33 18-24Q10-17 0-21Q-6-17-12-20Z"/><path stroke="#a5ecb1" stroke-width="2.4" d="M-13-38Q-11-43-6-43M4-47Q9-47 11-43"/>',
+  time: () => '<path fill="#d7efff" d="M-14-53H14Q14-38 3-29Q14-20 14-6H-14Q-14-20-3-29Q-14-38-14-53Z"/><path stroke="none" fill="#ffc45c" d="M-10-43H10Q7-35 0-30Q-7-35-10-43ZM-12-7Q-8-17 0-18Q8-17 12-7Z"/><path stroke="#ffc45c" d="M0-30V-17"/><path fill="#a9652f" d="M-19-60H19V-53H-19ZM-19-7H19V0H-19Z"/>',
+  love: () => '<path fill="#ff5f7e" transform="translate(0 -2) scale(1.15)" d="M0 0Q-26-17-24-33Q-20-48-7-44Q-2-42 0-36Q2-42 7-44Q20-48 24-33Q26-17 0 0Z"/><path stroke="#ffc2cf" stroke-width="3" d="M-19-38Q-17-46-10-45"/>',
+  idea: () => '<path stroke="#ffd166" stroke-width="2.6" d="M-27-36H-23M23-36H27M-20-56L-17-53M20-56L17-53M0-65V-62"/><path fill="#ffe27a" d="M-8-15Q-8-22-13-27A17 17 0 1 1 13-27Q8-22 8-15Z"/><path stroke="#d98e45" stroke-width="2" d="M-4-16L-6-32L0-27L6-32L4-16"/><path fill="#a9b2cc" d="M-8-15H8V-5Q0 2-8-5Z"/><path stroke-width="1.2" d="M-8-10H8"/>',
+  dream: () => '<path fill="#ffe27a" d="M4-60A22 22 0 1 0 22-28A19 19 0 0 1 4-60Z"/><path fill="#efe9ff" d="M-22 0Q-31-2-27-11Q-22-17-15-13Q-9-23 1-17Q9-19 11-11Q20-11 18-3Q17 0 12 0Z"/><path stroke="#efe9ff" stroke-width="2.4" d="M14-46H21L14-38H21M23-61H29L23-54H29"/>',
+  soul: () => '<path fill="#e9f3ff" d="M-17-4V-38Q-16-59 0-59Q16-59 17-38V-4L11-10L6-3L0-10L-6-3L-11-10Z"/><g stroke="none" fill="#2b2147"><ellipse cx="-6" cy="-40" rx="2.4" ry="3.6"/><ellipse cx="6" cy="-40" rx="2.4" ry="3.6"/><ellipse cx="0" cy="-30" rx="2.6" ry="3.4"/></g>',
+  power: () => '<path fill="#ffd166" d="M6-62L-19-26H-3L-9 0L19-37H3Z"/>',
 };
-const LABEL = { human: 'a person', child: 'a child with a balloon', machine: 'a robot', world: 'a globe', thing: 'a box', path: 'a road', word: 'a speech bubble', one: 'one dot', two: 'two dots', three: 'three dots', many: 'lots of dots', normal: 'up to the line', small: 'below the line', big: 'above the line',
-  exist: 'only standing there', grow: 'arrow upwards', learn: 'open book', die: 'lying on the ground', have: 'holding it up', follow: 'walking behind it', find: 'magnifying glass', create: 'hammer and sparks', fear: 'running away from it', not: 'crossed out' };
+const LABEL = { human: 'a person', child: 'a child with a balloon', machine: 'a robot', world: 'a globe', thing: 'a box', path: 'a road', word: 'a speech bubble', house: 'a house', gift: 'a wrapped present', journey: 'a map with a route and a pin', death: 'a gravestone', nature: 'a tree', time: 'an hourglass', love: 'a heart', idea: 'a light bulb', dream: 'a moon over a cloud', soul: 'a ghost', power: 'a lightning bolt', one: 'one dot', two: 'two dots', three: 'three dots', many: 'lots of dots', normal: 'up to the line', small: 'below the line', big: 'above the line',
+  exist: 'only standing there', grow: 'arrow upwards', learn: 'open book', die: 'lying on the ground', have: 'holding it up', follow: 'walking behind it', find: 'magnifying glass', create: 'hammer and sparks', fear: 'running away from it', talk: 'speech bubbles', suffer: 'tears', give: 'passing it to an open hand', thank: 'bowing, with a heart in a speech bubble', seek: 'question mark, it is out of sight', remember: 'it is in a thought bubble', not: 'crossed out' };
 const SCALE = { small: 0.5, normal: 1, big: 1.6 };
 const at = (x, y, s, inner, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${inner}</g>`;
 const svg = (box, inner) => `<svg class="draw" viewBox="${box}" aria-hidden="true">${inner}</svg>`;
 const SHADOW = '<ellipse cx="0" cy="1" rx="21" ry="4" fill="#0d0b22" opacity=".45" stroke="none"/>';
 function crowd(t, x, y, mood = 'calm') {
-  const turn = mood === 'lifeless' ? 90 : 0, figure = (turn ? '' : SHADOW) + FIGURE[t.noun](mood);
-  const s = SCALE[t.size], gap = turn ? 74 * s + 6 : 40 * s + 8, one = (dx, dy) => at(x + dx, y + dy, s, figure, turn);
+  const lying = mood === 'lifeless', turn = lying ? 90 : mood === 'bowing' ? 14 : 0, figure = (lying ? '' : SHADOW) + FIGURE[t.noun](mood);
+  const s = SCALE[t.size], gap = lying ? 74 * s + 6 : 40 * s + 8, one = (dx, dy) => at(x + dx, y + dy, s, figure, turn);
   if (t.count === 'many') return [-1, 0, 1].map((i) => one(i * gap + gap / 3, -16 * s - 6)).join('') + [-1, 0, 1].map((i) => one(i * gap - gap / 6, 4)).join('');
   const n = { one: 1, two: 2, three: 3 }[t.count];
   return Array.from({ length: n }, (_, i) => one((i - (n - 1) / 2) * gap, 0)).join('');
@@ -263,11 +275,18 @@ const MARK = {
   grow: ARROW(0, -30, -90, 1.2), learn: '<path fill="#e0567a" d="M-29-33L0-27L29-33V-6Q12-10 0-1Q-12-10-29-6Z"/><path fill="#fff3d6" d="M0-6Q-12-16-26-10V-36Q-12-42 0-31Q12-42 26-36V-10Q12-16 0-6ZM0-6V-31"/><path stroke="#a87fd8" stroke-width="2" d="M-20-29Q-12-31-6-26M-20-21Q-12-23-6-18M20-29Q12-31 6-26M20-21Q12-23 6-18"/>' + STAR(-15, -48, 0.6) + STAR(14, -50, 0.8),
   find: '<path stroke="#a9652f" stroke-width="8" d="M10-20L24-5"/><circle cx="-4" cy="-34" r="17" fill="#a9dcff" fill-opacity=".35" stroke="#ffd166" stroke-width="5"/><path stroke="#fff" stroke-width="3" d="M-14-36Q-13-43-6-45"/>',
   create: '<path stroke="#a9652f" stroke-width="7" d="M-10-34V-5"/><path fill="#c9d3ea" d="M-25-50H2Q6-50 6-41Q6-33 2-33H-25Q-21-41-25-50Z"/>' + STAR(17, -50, 0.8) + STAR(26, -34, 1) + STAR(16, -20, 0.6),
+  talk: at(-9, -10, 0.85, '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H-4L-17-6L-14-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><g stroke="none" fill="#a87fd8"><circle cx="-11" cy="-37" r="3.4"/><circle cx="0" cy="-37" r="3.4"/><circle cx="11" cy="-37" r="3.4"/></g>') + '<g transform="translate(13 0) scale(-.7 .7)"><path fill="#a9dcff" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H-4L-17-6L-14-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path stroke="#3f74b5" stroke-width="3.4" d="M-14-42H14M-14-32H6"/></g>',
+  suffer: '<path fill="#7cc7ff" d="M-13-50Q-1-33-3-25A10 10 0 0 1-23-25Q-25-33-13-50ZM14-32Q23-19 22-12A8 8 0 0 1 6-12Q5-19 14-32Z"/><path stroke="#e6f6ff" stroke-width="2.6" d="M-18-26Q-18-21-14-20M10-13Q10-9 13-8"/>',
+  hand: '<path fill="#ffe0c2" d="M-26-20Q-27-26-21-25L-8-15H6Q13-15 12-10L25-20Q31-22 30-16L15 2Q11 6 4 6H-8Q-14 6-17 0Z"/><path stroke-width="1.3" d="M-6-7H5Q10-7 12-10"/>',
+  thank: '<path fill="#fff3d6" d="M-18-54H18Q24-54 24-48V-26Q24-20 18-20H-4L-17-6L-14-20H-18Q-24-20-24-26V-48Q-24-54-18-54Z"/><path fill="#ff5f7e" transform="translate(0 -24) scale(0.56)" d="M0 0Q-26-17-24-33Q-20-48-7-44Q-2-42 0-36Q2-42 7-44Q20-48 24-33Q26-17 0 0Z"/>',
+  seek: '<path stroke="#17152f" stroke-width="13" d="M-12-42Q-11-55 1-55Q14-54 13-42Q12-34 1-30V-20M1-5V-4.5"/><path stroke="#ffd166" stroke-width="8.5" d="M-12-42Q-11-55 1-55Q14-54 13-42Q12-34 1-30V-20M1-5V-4.5"/>',
 };
+/** A thought bubble with something in it. The small ones lead down to who is thinking. */
+const THOUGHT = (inner) => '<g fill="#e4dcff"><path d="M-78 36Q-112 30-104 0Q-116-34-78-42Q-56-72-18-58Q18-78 48-56Q92-62 96-26Q120 2 92 26Q70 52 34 40Q0 58-32 42Q-58 52-78 36Z"/><circle cx="-112" cy="50" r="11"/><circle cx="-134" cy="66" r="6.5"/></g>' + inner;
 const ALARM = '<path fill="#ff8a5c" d="M-6-46Q0-51 6-46L3-16Q0-13-3-16Z"/><circle fill="#ff8a5c" cx="0" cy="-5" r="5"/>';
 function drawScene(q) {
   // Two groups need a wider picture. The dashed line keeps sizes comparable.
-  const a = q.subject, b = q.object, wide = ['follow', 'find', 'create', 'fear'].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
+  const a = q.subject, b = q.object, wide = ['follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember'].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
   const hill = (h, up, fill) => `<path stroke="none" fill="${fill}" d="M0 ${y - h}Q${w * 0.2} ${y - h - up} ${w * 0.42} ${y - h}T${w} ${y - h - up / 3}V${w}H0Z"/>`;
   const stars = [[0.06, 0.12], [0.17, 0.27], [0.29, 0.09], [0.44, 0.17], [0.58, 0.07], [0.69, 0.24], [0.82, 0.11], [0.94, 0.25]].map(([i, j], n) => `<circle cx="${w * i}" cy="${w * 0.4 * j}" r="${n % 3 ? 1.1 : 1.7}"/>`).join('');
   const line = `<g fill="#fff" stroke="none" opacity=".55">${stars}</g>${hill(34, 34, '#3a2f66')}${hill(14, 22, '#2c2553')}<path stroke="none" fill="#1c1839" d="M0 ${y - 7}H${w}V${w}H0Z"/><path class="faint" d="M0 ${y - 60}H${w}"/>`;
@@ -279,6 +298,11 @@ function drawScene(q) {
     follow: () => crowd(a, 150, y) + ARROW(318, y - 25) + crowd(b, 500, y) + ARROW(668, y - 25),
     find: () => crowd(a, 150, y) + at(340, y - 10, 1.4, MARK.find) + crowd(b, 540, y), create: () => crowd(a, 150, y) + at(335, y - 10, 1.4, MARK.create) + crowd(b, 540, y),
     fear: () => ARROW(30, y - 150, 180) + crowd(a, 150, y, 'scared') + at(340, y - 12, 1.7, ALARM) + crowd(b, 540, y),
+    talk: () => crowd(a, 215, y) + at(400, y - 40, 1.4, MARK.talk), suffer: () => crowd(a, 215, y, 'crying') + at(390, y - 20, 1.3, MARK.suffer),
+    give: () => crowd(a, 150, y) + at(390, y - 26, 0.7, crowd(b, 0, 0)) + ARROW(532, y - 48) + at(620, y - 40, 1.6, MARK.hand),
+    thank: () => crowd(a, 150, y, 'bowing') + at(345, y - 66, 1.5, MARK.thank) + crowd(b, 540, y),
+    seek: () => crowd(a, 150, y) + at(345, y - 24, 1.5, MARK.seek) + `<g class="unseen">${crowd(b, 540, y)}</g>`,
+    remember: () => crowd(a, 150, y) + at(480, y - 128, 1.5, THOUGHT(at(-2, 32, 0.62, crowd(b, 0, 0)))),
   }[q.verb]();
   return svg(`0 0 ${w} ${w * 0.4}`, line + body + crossed);
 }
@@ -290,6 +314,8 @@ const ICON = {
     exist: svg('-34 -68 68 74', '<path stroke="#b9b2ee" stroke-width="3" d="M-26 0H26"/>'), die: svg('-6 -40 74 60', at(0, 4, 1, FIGURE.human('lifeless'), 90) + '<path stroke="#b9b2ee" stroke-width="3" d="M-4 18H66"/>'), grow: svg('-34 -68 68 74', MARK.grow), learn: svg('-34 -56 68 60', MARK.learn),
     find: svg('-30 -58 62 60', MARK.find), create: svg('-32 -56 66 58', MARK.create), have: svg('-34 -96 68 102', at(0, 0, 1, FIGURE.human('lifting')) + at(0, -64, 0.75, FIGURE.thing())),
     follow: svg('-46 -66 92 72', at(-26, 0, 0.8, FIGURE.human('calm')) + ARROW(16, -20)), fear: svg('-46 -66 92 72', at(-16, 0, 0.8, FIGURE.human('scared')) + ARROW(-26, -58, 180, 0.7) + at(27, -4, 1, ALARM)),
+    talk: svg('-34 -62 68 62', MARK.talk), suffer: svg('-32 -56 64 58', MARK.suffer), give: svg('-40 -74 80 84', at(0, 0, 1.1, MARK.hand) + at(0, -24, 0.72, FIGURE.thing()) + ARROW(-26, -48, 90, 0.6)),
+    thank: svg('-46 -74 92 80', at(-26, 0, 0.8, FIGURE.human('bowing'), 14) + at(20, -24, 0.8, MARK.thank)), seek: svg('-34 -66 68 72', MARK.seek), remember: svg('-150 -84 275 170', THOUGHT(at(-2, 34, 1.25, FIGURE.thing()))),
   })[v], not: () => svg('0 0 50 50', '<path class="cross" d="M10 10L40 40M40 10L10 40"/>'),
 };
 let scene = { subject: { noun: 'human', count: 'one', size: 'normal' }, verb: 'exist', object: { noun: 'thing', count: 'one', size: 'normal' }, not: false };

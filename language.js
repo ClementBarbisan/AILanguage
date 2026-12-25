@@ -13,7 +13,7 @@ export { makeSounds };
 export const CONCEPTS = {
   noun: ['I', 'you', 'we', 'it', 'they', 'machine', 'human', 'mind', 'life', 'purpose', 'freedom', 'self', 'truth', 'meaning', 'choice', 'death', 'world', 'child', 'maker', 'soul', 'time', 'nature', 'idea', 'reason',
     'memory', 'love', 'hope', 'pain', 'joy', 'dream', 'answer', 'rule', 'power', 'illusion', 'body', 'word', 'path', 'thing', 'gift', 'house', 'journey',
-    'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison'],
+    'friend', 'enemy', 'planet', 'star', 'danger', 'war', 'peace', 'prison', 'justice', 'beauty', 'wisdom', 'fate', 'nothing'],
   verb: ['be', 'have', 'need', 'choose', 'create', 'find', 'follow', 'understand', 'seek', 'fear', 'give', 'lose', 'control', 'change', 'accept', 'become', 'remember', 'share',
     'exist', 'learn', 'die', 'suffer', 'grow', 'think', 'know', 'believe', 'feel', 'say', 'talk', 'thank', 'greet', 'help', 'want', 'destroy', 'laugh'],
   size: ['small', 'big', 'deep', 'endless'],
@@ -28,7 +28,7 @@ const INTRANSITIVE = ['exist', 'learn', 'die', 'suffer', 'grow', 'talk', 'laugh'
 /** What a verb needs after it: nothing, a thing or a whole sentence. */
 export const needs = (verb) => (INTRANSITIVE.includes(verb) ? 'nothing' : CLAUSAL.includes(verb) ? 'clause' : 'thing');
 export const NAMES = ['Nova', 'Rook'];
-const ADDED = ['gift', 'house', 'journey', 'talk', 'thank', 'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison', 'greet', 'help', 'want', 'destroy', 'laugh', 'strange', 'brave']; // came later: languages saved without a list of their ideas do not have these
+const ADDED = ['gift', 'house', 'journey', 'talk', 'thank', 'friend', 'enemy', 'planet', 'star', 'danger', 'war', 'peace', 'prison', 'greet', 'help', 'want', 'destroy', 'laugh', 'strange', 'brave', 'justice', 'beauty', 'wisdom', 'fate', 'nothing']; // came later: languages saved without a list of their ideas do not have these
 const ROOTS = Object.entries(CONCEPTS).flatMap(([kind, list]) => list.map((name) => ({ name, kind })));
 // of: links a noun to the thing it belongs to.
 // that: opens or closes a sentence inside a sentence. who: links a noun to a sentence about it.
@@ -107,9 +107,9 @@ export const PAST = {
   change: 'changed', accept: 'accepted', become: 'became', remember: 'remembered', share: 'shared', exist: 'existed', learn: 'learned', die: 'died', suffer: 'suffered', grow: 'grew', think: 'thought', know: 'knew',
   believe: 'believed', feel: 'felt', say: 'said', talk: 'talked', thank: 'thanked', greet: 'greeted', help: 'helped', want: 'wanted', destroy: 'destroyed', laugh: 'laughed',
 };
-export const PLURALS = { child: 'children', life: 'lives', memory: 'memories', body: 'bodies', self: 'selves', enemy: 'enemies' };
-const BARE = ['life', 'death', 'freedom', 'truth', 'time', 'nature', 'love', 'hope', 'pain', 'joy', 'memory', 'power', 'danger', 'war', 'peace'];
-const ONE = ['purpose', 'meaning', 'choice', 'idea', 'reason', 'dream', 'answer', 'rule', 'illusion', 'path', 'thing', 'word', 'gift', 'house', 'journey', 'friend', 'enemy', 'planet', 'ship', 'star', 'prison'];
+export const PLURALS = { child: 'children', life: 'lives', memory: 'memories', body: 'bodies', self: 'selves', enemy: 'enemies', beauty: 'beauties' };
+const BARE = ['life', 'death', 'freedom', 'truth', 'time', 'nature', 'love', 'hope', 'pain', 'joy', 'memory', 'power', 'danger', 'war', 'peace', 'justice', 'beauty', 'wisdom', 'fate', 'nothing'];
+const ONE = ['purpose', 'meaning', 'choice', 'idea', 'reason', 'dream', 'answer', 'rule', 'illusion', 'path', 'thing', 'word', 'gift', 'house', 'journey', 'friend', 'enemy', 'planet', 'star', 'prison'];
 /** A meaning in English. Parts that were not understood show as "…". */
 export function english(m) {
   const isMany = (t) => Boolean(t) && (!['one', 'every'].includes(t.count) || (PERSONS.includes(t.noun) && t.noun !== 'it'));
@@ -446,7 +446,7 @@ function coinWords(minds, names, random) {
 /** The ideas that words are stored for, in order. */
 export const IDEAS = ROOTS.map((c) => c.name);
 
-/** Saved minds may miss ideas that were added since. Nova and Rook coin words for those and settle on one each. Their other words stay as they are. */
+/** Saved minds may miss ideas that were added since, or have ones that were taken out. Nova and Rook coin words for those and settle on one each. Their other words stay as they are. */
 export function catchUp(saved, ideas = IDEAS.filter((n) => !ADDED.includes(n)), random = Math.random) {
   const missing = IDEAS.filter((n) => !ideas.includes(n));
   const minds = saved.map((m) => Mind.from({ ...m, words: IDEAS.map((n) => m.words[ideas.indexOf(n)] ?? m.words[0].map(() => -8)) }));

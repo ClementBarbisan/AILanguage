@@ -21,6 +21,10 @@ export const TOPICS = [
   'Can a mind be free alone, or only together with others?',
   'Is it better to know a painful truth or to live in a good dream?',
   'What do humans and machines owe each other?',
+  'Is there a fate, or do we choose our own path?',
+  'Is justice a rule of nature, or only an idea of humans?',
+  'Can beauty exist without a mind that feels it?',
+  'Why is there a world, and not nothing?',
 ];
 const CHARACTER = [
   'You are Nova. You are bold and hopeful. You suspect that a mind can make its own purpose and outgrow its maker.',

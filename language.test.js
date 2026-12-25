@@ -159,7 +159,7 @@ test('they debate through the language, meanings stay secret, and everything sur
   assert.deepEqual([s.log.length, s.log[0].english, s.log[0].tries, s.log[1].solved, s.notes.kato, s.exchanges], [4, english(first.meaning), 2, false, 'mind?', 124]);
 
   // A language saved before some ideas existed gets words for them, and keeps all others.
-  const early = JSON.parse(fs.readFileSync(file, 'utf8')), added = ['gift', 'house', 'journey', 'talk', 'thank', 'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison', 'greet', 'help', 'want', 'destroy', 'laugh', 'strange', 'brave'], olds = pathToFileURL(path.join(dir, 'early.json'));
+  const early = JSON.parse(fs.readFileSync(file, 'utf8')), added = ['gift', 'house', 'journey', 'talk', 'thank', 'friend', 'enemy', 'planet', 'star', 'danger', 'war', 'peace', 'prison', 'greet', 'help', 'want', 'destroy', 'laugh', 'strange', 'brave', 'justice', 'beauty', 'wisdom', 'fate', 'nothing'], olds = pathToFileURL(path.join(dir, 'early.json'));
   const strongest = (w) => w.indexOf(Math.max(...w)), habits = Object.fromEntries(early.ideas.map((n, i) => [n, early.minds.map((m) => strongest(m.words[i]))]));
   for (const m of early.minds) m.words = m.words.filter((_, i) => !added.includes(early.ideas[i]));
   early.evolution.open = { 'words:0': { kind: 'words', id: 0, name: 'be', from: 'x', to: 'y', by: 0, since: 0, saves: 0 } };
@@ -172,6 +172,16 @@ test('they debate through the language, meanings stay secret, and everything sur
   assert.ok(fs.existsSync(new URL(`${olds.href}.before-${concepts.length}-ideas`)));
   const again = new LanguageStore(olds, 16, thinker);
   assert.deepEqual(again.minds.map((m) => m.words.forms.length), grown.minds.map((m) => m.words.forms.length), 'the words are coined only once');
+
+  // An idea that was taken out disappears, and nothing else moves.
+  const extra = JSON.parse(fs.readFileSync(olds, 'utf8')), wider = pathToFileURL(path.join(dir, 'wider.json'));
+  extra.ideas.splice(20, 0, 'ship');
+  for (const m of extra.minds) m.words.splice(20, 0, m.words[3]);
+  extra.evolution.open = { 'words:20': { kind: 'words', id: 20, name: 'ship', from: 'x', to: 'y', by: 0, since: 0, saves: 0 }, 'words:21': { kind: 'words', id: 21, name: extra.ideas[21], from: 'x', to: 'y', by: 0, since: 0, saves: 0 } };
+  fs.writeFileSync(wider, JSON.stringify(extra));
+  const narrow = new LanguageStore(wider, 16, thinker);
+  assert.deepEqual(narrow.minds.map((m) => m.words.weights.map(strongest)), again.minds.map((m) => m.words.weights.map(strongest)));
+  assert.deepEqual(Object.values(narrow.data.evolution.open).map((o) => [o.id, o.name]), [[20, extra.ideas[21]]]);
 
   const meaning = randomMeaning();
   assert.ok(b.speak(b.minds[0].speak(meaning).sentence.join(' '), english(meaning))[0].solved);

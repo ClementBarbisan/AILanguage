@@ -76,7 +76,7 @@ While the server runs they also talk on their own, even with the page closed: sm
 
 ### You decipher it
 
-The app does not translate. **Talk with pictures** is the best start: put a scene together and say it to them. One of them answers in their language. Say something similar again, and compare which words come back. The pictures work like the icons of the alien translator in the game *Captain Blood*: people, planets, ships, friends, enemies, war, danger, gifts and dreams, actions such as greet, help, want and destroy, and signs for qualities such as good, old or strange.
+The app does not translate. **Talk with pictures** is the best start: put a scene together and say it to them. One of them answers in their language. Say something similar again, and compare which words come back. The pictures work like the icons of the alien translator in the game *Captain Blood*: people, planets, friends, enemies, war, danger, gifts and dreams, actions such as greet, help, want and destroy, and signs for qualities such as good, old or strange. There are also philosophical ideas, such as truth, freedom, fate, justice and nothing.
 
 When an update brings new ideas, Nova and Rook coin words for them from the words they have. The rest of the language stays, and a copy from before is kept as `language-data.json.before-…-ideas`.
 

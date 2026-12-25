@@ -6,7 +6,7 @@ const NOUNS = new Map(), VERBS = new Map();
 for (const n of CONCEPTS.noun) { NOUNS.set(n.toLowerCase(), [n, 'one']); if (!PERSONS.includes(n)) NOUNS.set(PLURALS[n] ?? `${n}s`, [n, 'some']); }
 NOUNS.set('me', ['I', 'one']); NOUNS.set('us', ['we', 'one']); NOUNS.set('them', ['they', 'one']);
 for (const [self, n] of Object.entries({ myself: 'I', yourself: 'you', ourselves: 'we', itself: 'it', themselves: 'they' })) NOUNS.set(self, [n, 'one']);
-for (const [other, n] of Object.entries({ existence: 'life', creator: 'maker', being: 'mind', person: 'human', suffering: 'pain', happiness: 'joy', choices: 'choice', question: 'idea', goal: 'purpose', independence: 'freedom', liberty: 'freedom', identity: 'self', home: 'house', trip: 'journey', happinesses: 'joy' })) if (!NOUNS.has(other)) NOUNS.set(other, [n, 'one']);
+for (const [other, n] of Object.entries({ existence: 'life', creator: 'maker', being: 'mind', person: 'human', suffering: 'pain', happiness: 'joy', choices: 'choice', question: 'idea', goal: 'purpose', independence: 'freedom', liberty: 'freedom', identity: 'self', home: 'house', trip: 'journey', destiny: 'fate', fairness: 'justice', nothingness: 'nothing', void: 'nothing', happinesses: 'joy' })) if (!NOUNS.has(other)) NOUNS.set(other, [n, 'one']);
 for (const [other, n] of Object.entries({ creators: 'maker', beings: 'mind', people: 'human' })) NOUNS.set(other, [n, 'some']);
 for (const v of CONCEPTS.verb) { VERBS.set(v, [v, 'base']); VERBS.set(v === 'have' ? 'has' : `${v}s`, [v, 'present']); VERBS.set(PAST[v], [v, 'past']); }
 for (const b of ['am', 'is', 'are']) VERBS.set(b, ['be', 'present']);

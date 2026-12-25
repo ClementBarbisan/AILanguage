@@ -1,10 +1,13 @@
 // Gemma, an existing model running in Ollama, decides what Nova and Rook want to say. It writes plain
 // English with only the ideas their invented language has words for. The language then has to carry it.
+import fs from 'node:fs';
 import { CONCEPTS, NAMES, english, needs } from './language.js';
 import { readMost } from './plain-english.js';
 
 const OLLAMA = process.env.OLLAMA_URL ?? 'http://127.0.0.1:11434';
 export const MODELS = ['gemma3:12b', 'gemma3:4b']; // the first one that is installed is used; the small one often finds no sentence
+/** Written by installer/models.ps1 when this computer is faster with the whole model on the graphics card. */
+function gpuSetting() { try { return JSON.parse(fs.readFileSync(new URL('./gpu.json', import.meta.url), 'utf8')); } catch { return null; } }
 export const PER_TOPIC = 8;
 
 export const TOPICS = [
@@ -53,7 +56,7 @@ async function installed(signal) {
 
 /** history: [{who, text, clear}] as this speaker experienced it. Returns {thought, meaning}. */
 const nameOf = (who) => NAMES[who] ?? 'A human visitor';
-export async function think({ who, topic, history = [], model, keep = '5m', signal = AbortSignal.timeout(150000) }) {
+export async function think({ who, topic, history = [], model, keep = '5m', gpu = gpuSetting(), signal = AbortSignal.timeout(150000) }) {
   try {
     model ??= await installed(signal);
     const talk = history.map((h) => `${h.who === who ? 'You' : nameOf(h.who)}: ${h.text}${h.clear ? '' : ' (you understood only parts of this)'}`).join('\n');
@@ -61,9 +64,13 @@ export async function think({ who, topic, history = [], model, keep = '5m', sign
       { role: 'system', content: `${CHARACTER[who]} You are a small artificial mind, and you may change your opinion when an argument is good.\n\n${RULES}` },
       { role: 'user', content: `The subject you discuss: ${topic}\n\n${talk ? `The conversation so far:\n${talk}\n\nAnswer the last message, from ${nameOf(history.at(-1).who)}, directly: object, give a reason, draw a conclusion, or ask a question that goes deeper. Bring in a new idea, with other nouns and verbs than the last messages. Never begin like an earlier message.` : 'Open the discussion with your own view and a reason.'}` },
     ];
-    let problem, thought;
+    let problem, thought, layers = gpu?.model === model && gpu.num_gpu ? { num_gpu: gpu.num_gpu } : {};
+    const chat = (format) => fetch(`${OLLAMA}/api/chat`, { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, messages, stream: false, format, keep_alive: keep, options: { temperature: 0.8, num_ctx: 4096, num_predict: 260, ...layers } }) });
     for (let attempt = 0; attempt < 5; attempt++) {
-      const r = await fetch(`${OLLAMA}/api/chat`, { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, messages, stream: false, format: attempt ? AGAIN : FIRST, keep_alive: keep, options: { temperature: 0.8, num_ctx: 4096, num_predict: 260 } }) });
+      const format = attempt ? AGAIN : FIRST;
+      let r = await chat(format);
+      // Other programs may fill the graphics card. Then Ollama divides the model as it likes.
+      if (!r.ok && layers.num_gpu) { await r.body?.cancel(); layers = {}; r = await chat(format); }
       const j = await r.json();
       if (!r.ok) throw new Error(`Ollama: ${String(j.error).slice(0, 200)}`);
       let answer;

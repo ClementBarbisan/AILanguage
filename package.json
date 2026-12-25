@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test",
+    "models": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/models.ps1",
     "autostart": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/autostart.ps1",
     "autostart:off": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/autostart.ps1 -Off",
     "package": "powershell -NoProfile -ExecutionPolicy Bypass -File installer/package.ps1"

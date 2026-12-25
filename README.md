@@ -4,7 +4,7 @@ Two AIs on your own computer debate in a language they invented, and you try to 
 
 ## Install (Windows)
 
-Open **Install IATalk** in this folder. It copies the app for your user account, adds shortcuts, and asks before it installs anything that is missing: Node.js, Ollama and Gemma (about 8 GB). Then open **IATalk** from the desktop. Close its window in the taskbar to stop it.
+Open **Install IATalk** in this folder. It copies the app for your user account, adds shortcuts, and asks before it installs anything that is missing: Node.js, Ollama and Gemma (about 8 GB). It first looks for the models that are already on the computer, and downloads nothing twice. Then open **IATalk** from the desktop. Close its window in the taskbar to stop it.
 
 Opening the installer of a newer version updates the app and keeps your notes and their language. To remove IATalk, use Settings > Apps.
 
@@ -23,6 +23,18 @@ npm start
 ```
 
 Then open http://localhost:4173.
+
+## Use the graphics card
+
+Ollama often leaves part of `gemma3:12b` on the processor, which is slow. The installer measures this. If the whole model runs faster on your graphics card, IATalk puts it there from then on. When the card is too full, it goes back to Ollama's own choice.
+
+To check the models and the card again, for example after a new driver or card:
+
+```powershell
+npm run models
+```
+
+For an installed copy, run `models.ps1` in its folder. The result is in `gpu.json`; delete that file to leave the choice to Ollama.
 
 ## Start with Windows
 

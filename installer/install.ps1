@@ -6,7 +6,6 @@ param(
 $ErrorActionPreference = 'Stop'
 $source = Split-Path $PSScriptRoot -Parent
 $needNode = [version]'24.0.0'
-$model = 'gemma3:12b'
 
 function Confirm-Step($question) { return (Read-Host "$question [Y/n]") -notmatch '^\s*n' }
 function Update-SessionPath { $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User') }
@@ -40,12 +39,12 @@ try {
   # The app. Conversations, notes and the language in the target folder are never touched.
   New-Item -ItemType Directory -Force $Target | Out-Null
   $files = @(Get-ChildItem $source -File | Where-Object { ($_.Extension -in '.js', '.html' -and $_.Name -notlike '*.test.js') -or $_.Name -in 'package.json', 'README.md' })
-  $files += Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Name -in 'IATalk.cmd', 'start.ps1', 'autostart.ps1', 'uninstall.ps1' }
+  $files += Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Name -in 'IATalk.cmd', 'start.ps1', 'autostart.ps1', 'models.ps1', 'uninstall.ps1' }
   if ((Resolve-Path $Target).Path.TrimEnd('\') -ne (Resolve-Path $source).Path.TrimEnd('\')) { $files | Copy-Item -Destination $Target -Force }
   # Files of an older version that the app no longer has.
   $list = Join-Path $Target 'installed-files.txt'
-  if (Test-Path $list) { Get-Content $list | Where-Object { $_ -and $_ -notmatch '[\\/]' -and $_ -notin $files.Name } | ForEach-Object { Remove-Item (Join-Path $Target $_) -Force -ErrorAction SilentlyContinue } }
-  $files.Name | Set-Content (Join-Path $Target 'installed-files.txt') -Encoding ASCII
+  if (Test-Path $list) { Get-Content $list | Where-Object { $_ -and $_ -notmatch '[\\/]' -and $_ -notin $files.Name -and $_ -ne 'gpu.json' } | ForEach-Object { Remove-Item (Join-Path $Target $_) -Force -ErrorAction SilentlyContinue } }
+  $files.Name + 'gpu.json' | Set-Content (Join-Path $Target 'installed-files.txt') -Encoding ASCII
   Write-Host 'The app is copied.'
   if ($FilesOnly) { exit 0 }
 
@@ -70,17 +69,17 @@ try {
   if ((Read-Host 'Start IATalk by itself when you log in to Windows? They then keep talking in the background. [y/N]') -match '^\s*y') { & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Target 'autostart.ps1') }
 
   # Gemma does the thinking. The app also opens without it, but then nobody says anything.
+  $ollamaFolder = Join-Path $env:LOCALAPPDATA 'Programs\Ollama'
+  if (-not (Get-Command ollama -ErrorAction SilentlyContinue) -and (Test-Path (Join-Path $ollamaFolder 'ollama.exe'))) { $env:Path += ";$ollamaFolder" }
   if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     Write-Host "`nNova and Rook think with Gemma, which runs in Ollama."
+    $stored = if ($env:OLLAMA_MODELS) { $env:OLLAMA_MODELS } else { Join-Path $HOME '.ollama\models' }
+    if (Test-Path (Join-Path $stored 'manifests\registry.ollama.ai\library\gemma3\12b')) { Write-Host 'Gemma is still on this computer from before, so only Ollama itself is needed.' }
     Install-Tool 'Ollama' 'Ollama.Ollama' 'https://ollama.com'
   }
   if (Get-Command ollama -ErrorAction SilentlyContinue) {
     . (Join-Path $PSScriptRoot 'start.ps1') -OllamaOnly
-    $have = (& ollama list) -join "`n"
-    if ($have -notmatch [regex]::Escape($model) -and (Confirm-Step "Download $model now? It is about 8 GB, and works best with a graphics card of 8 GB or more.")) {
-      & ollama pull $model | Out-Host
-      if ($LASTEXITCODE -ne 0) { Write-Host "The download failed. Try again later with: ollama pull $model" }
-    }
+    & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $Target 'models.ps1')
   } else { Write-Host "Ollama is not installed yet. Without it, Nova and Rook can not think." }
 
   Write-Host "`nDone. Open IATalk from the desktop."

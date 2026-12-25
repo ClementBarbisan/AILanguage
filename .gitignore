@@ -3,3 +3,4 @@ memory.json*
 language-data.json*
 node_modules/
 dist/
+gpu.json

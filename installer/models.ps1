@@ -2,7 +2,7 @@
 # that the model runs on the graphics card. The result is kept in gpu.json, next to the app. Can be run again.
 param([string]$Url = 'http://127.0.0.1:11434')
 $ErrorActionPreference = 'Stop'
-$models = 'gemma3:12b', 'gemma3:4b'   # the same order as in thinker.js: the app uses the first one it finds
+$models = @('gemma3:4b')   # the same list as in thinker.js: the app uses the first one it finds
 $app = if (Test-Path (Join-Path $PSScriptRoot 'server.js')) { $PSScriptRoot } else { Split-Path $PSScriptRoot -Parent }
 $settings = Join-Path $app 'gpu.json'
 
@@ -17,7 +17,7 @@ function Get-Card {
 }
 # Loads the model as the app does and writes a little. Gives the speed, and the part that is on the card.
 function Measure-Model($name, $layers) {
-  $options = @{ num_ctx = 4096; num_predict = 50; temperature = 0 }
+  $options = @{ num_ctx = 8192; num_predict = 50; temperature = 0 }
   if ($layers) { $options.num_gpu = $layers }
   $body = @{ model = $name; prompt = 'Write a long story about a river.'; stream = $false; keep_alive = '1m'; options = $options } | ConvertTo-Json
   try {
@@ -41,7 +41,7 @@ try {
 
   if ($models[0] -in $here.name) { Write-Host 'Nothing to download.' }
   else {
-    $question = if ($models[1] -in $here.name) { "IATalk can use $($models[1]), but it often finds no sentence. Download the better $($models[0]) (about 8 GB)?" } else { "Download $($models[0]) now? It is about 8 GB, and works best with a graphics card of 8 GB or more." }
+    $question = "Download $($models[0]) now? It is about 3.3 GB, and works best with a graphics card of 6 GB or more."
     if ((Read-Host "$question [Y/n]") -notmatch '^\s*n') {
       & ollama pull $models[0] | Out-Host
       if ($LASTEXITCODE -ne 0) { Write-Host "The download failed. Try again later with: ollama pull $($models[0])" }

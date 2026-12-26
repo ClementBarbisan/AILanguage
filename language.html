@@ -83,7 +83,7 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
       <button class="main" id="live">Listen to them</button>
       <button id="pause" hidden></button>
       <button id="newborn">Replace one AI with a newborn</button>
-      <button id="fresh">New language</button>
+      <button id="fresh" hidden>Let them invent a language</button>
     </div>
     <form class="row" id="choose" style="margin-top:12px" hidden>
       <input id="subject" maxlength="200" placeholder="Give them a subject, such as: can a machine love?" aria-label="Subject to discuss" required style="flex:1 1 280px"><button>Discuss this</button><button type="button" id="own" hidden>Back to their own subjects</button>
@@ -463,6 +463,7 @@ function draw() {
   $('live').hidden = !state.ready && !t;
   $('live').textContent = live ? 'Stop listening' : 'Listen to them';
   $('live').disabled = $('fresh').disabled = $('newborn').disabled = !!t;
+  $('fresh').hidden = state.ready; // only for the first language
   $('newborn').hidden = $('pause').hidden = $('quiet').hidden = !state.ready;
   $('choose').hidden = $('topic').hidden = !state.ready;
   $('own').hidden = !state.chosen;
@@ -471,8 +472,8 @@ function draw() {
   $('pause').disabled = !!t;
   $('pause').textContent = state.paused ? 'Resume in background' : 'Pause in background';
   $('quiet').textContent = state.paused ? 'Background talk is paused. The language only changes while you listen.' : 'They also talk on their own while the server runs, about one message every 5 minutes, even with this page closed.';
-  $('fresh').textContent = t ? 'They are inventing…' : state.ready ? 'New language' : 'Let them invent a language';
-  $('fresh').className = state.ready || t ? '' : 'main';
+  $('fresh').textContent = t ? 'They are inventing…' : 'Let them invent a language';
+  $('fresh').className = t ? '' : 'main';
   $('bar').hidden = !t;
   if (t) $('bar').value = t.time / t.seconds;
   if (state.error) $('problem').textContent = state.error;
@@ -533,7 +534,6 @@ $('say').onsubmit = async (ev) => {
     : `${x.name} got ${x.right} of ${x.right + x.extra} pieces${x.order ? ', but mixed up who does what' : ''}. ${x.whole ? 'Your grammar was fine for them.' : 'It was not a complete sentence for them.'}`)));
 };
 for (const mode of ['fresh', 'newborn']) $(mode).onclick = async () => {
-  if (mode === 'fresh' && state.ready && !confirm('Start a new language? This one stops, and its words will no longer be used. Your messages and notes are kept.')) return;
   live = false;
   if (await call('/language/train', { mode })) refresh();
 };

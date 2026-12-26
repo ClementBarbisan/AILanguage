@@ -28,7 +28,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && req.headers['content-type'] !== 'application/json') return json(res, 415, { error: 'JSON only' });
     if (route === 'GET /language/state') return json(res, 200, language.state());
-    if (route === 'POST /language/train') { const { mode } = await body(req); language.train(mode); return json(res, 202, {}); }
+    if (route === 'POST /language/train') { const { mode } = await body(req); if (mode === 'fresh' && language.minds) throw new Error('There already is a language.'); language.train(mode); return json(res, 202, {}); }
     if (route === 'POST /language/talk') { await language.talk(); return json(res, 200, {}); }
     if (route === 'POST /language/join') { language.join((await body(req)).sentence); language.answer(); return json(res, 200, {}); }
     if (route === 'POST /language/send') { language.send(await body(req)); language.answer(); return json(res, 200, {}); }

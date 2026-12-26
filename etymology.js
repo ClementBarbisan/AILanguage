@@ -8,8 +8,9 @@ export const ORIGINS = {
   idea: ['think state', 'mind child'], reason: ['think path', 'know for'], memory: ['remember state', 'old mind'], hope: ['good dream', 'need dream'], pain: ['bad feel', 'opposite joy'], answer: ['give word', 'find word'],
   rule: ['power word', 'follow word'], illusion: ['false dream', 'false state'], child: ['small human', 'new human'],
   gift: ['give thing', 'good thing'], house: ['life thing', 'body path'], journey: ['path time', 'world path'],
-  friend: ['good human', 'with human'], enemy: ['opposite friend', 'bad human'], planet: ['big world', 'thing world'], ship: ['path machine', 'journey thing'], star: ['world power', 'old world'],
+  friend: ['good human', 'with human'], enemy: ['opposite friend', 'bad human'], planet: ['big world', 'thing world'], star: ['world power', 'old world'],
   danger: ['fear thing', 'bad path'], peace: ['good world', 'good path'], war: ['opposite peace', 'many death'], prison: ['opposite freedom', 'control house'],
+  justice: ['good rule', 'true rule'], beauty: ['joy nature', 'love state'], wisdom: ['deep know', 'old truth'], fate: ['time rule', 'endless path'], nothing: ['empty thing', 'without world'],
   // verbs
   understand: ['know in', 'know mind'], seek: ['need find', 'follow path'], lose: ['opposite have', 'opposite find'], control: ['have power', 'power doer'], change: ['new create', 'new be'], accept: ['have good', 'give in'],
   become: ['grow be', 'new be'], remember: ['know old', 'have mind'], share: ['give with', 'have with'], exist: ['be in', 'have life'], learn: ['find know', 'know grow'], suffer: ['feel bad', 'have pain'], believe: ['think true', 'feel true'],

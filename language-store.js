@@ -19,7 +19,8 @@ const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, paus
 /** What can be drawn. The page shows these only as pictures. */
 export const SCENE = {
   noun: ['I', 'you', 'human', 'child', 'machine', 'world', 'thing', 'path', 'word', 'house', 'gift', 'journey', 'death', 'nature', 'time', 'love', 'idea', 'dream', 'soul', 'power',
-    'friend', 'enemy', 'planet', 'ship', 'star', 'danger', 'war', 'peace', 'prison'], count: ['one', 'two', 'three', 'many'], size: ['normal', 'small', 'big'],
+    'friend', 'enemy', 'planet', 'star', 'danger', 'war', 'peace', 'prison',
+    'life', 'mind', 'self', 'freedom', 'choice', 'purpose', 'fate', 'truth', 'illusion', 'reason', 'wisdom', 'justice', 'beauty', 'hope', 'memory', 'nothing'], count: ['one', 'two', 'three', 'many'], size: ['small', 'normal', 'big'],
   quality: ['plain', 'good', 'bad', 'new', 'old', 'free', 'strange', 'brave'],
   alone: ['exist', 'grow', 'learn', 'die', 'talk', 'suffer', 'laugh'], together: ['have', 'follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember', 'greet', 'help', 'want', 'destroy'],
 };
@@ -50,10 +51,10 @@ export class LanguageStore {
     }
     this.data = { ...structuredClone(EMPTY), ...saved };
     const behind = saved.minds && String(saved.ideas) !== String(IDEAS);
-    if (behind) { // the app knows new ideas: they get words, and the language stays
+    if (behind) { // the app knows other ideas now: new ones get words, removed ones go, and the language stays
       fs.copyFileSync(file, new URL(`${file.href}.before-${IDEAS.length}-ideas`));
       this.data.minds = JSON.parse(JSON.stringify(catchUp(saved.minds, saved.ideas)));
-      const open = Object.values(this.data.evolution.open ?? {}).map((o) => (o.kind === 'words' ? { ...o, id: IDEAS.indexOf(o.name) } : o));
+      const open = Object.values(this.data.evolution.open ?? {}).map((o) => (o.kind === 'words' ? { ...o, id: IDEAS.indexOf(o.name) } : o)).filter((o) => o.id !== -1);
       this.data.evolution.open = Object.fromEntries(open.map((o) => [`${o.kind}:${o.id}`, o]));
     }
     this.load();

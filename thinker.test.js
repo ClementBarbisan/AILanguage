@@ -14,12 +14,31 @@ test('the graphics card setting is used, only for its model, and dropped when th
   await new Promise((r) => server.once('listening', r));
   process.env.OLLAMA_URL = `http://127.0.0.1:${server.address().port}`;
   const { think } = await import('./thinker.js');
-  const gpu = { model: 'gemma3:12b', num_gpu: 99 }, ask = (model) => think({ who: 0, topic: 'x', model, gpu });
+  const gpu = { model: 'gemma3:4b', num_gpu: 99 }, ask = (model) => think({ who: 0, topic: 'x', model, gpu });
   try {
-    assert.ok((await ask('gemma3:12b')).meaning);
     assert.ok((await ask('gemma3:4b')).meaning);
+    assert.ok((await ask('other-model')).meaning);
     full = true;
-    assert.ok((await ask('gemma3:12b')).meaning);
+    assert.ok((await ask('gemma3:4b')).meaning);
     assert.deepEqual(seen, [99, undefined, 99, undefined]);
   } finally { server.close(); server.closeAllConnections(); }
+});
+
+test('a refused sentence is not shown again, only the reason, and every new attempt begins differently', async () => {
+  const seen = [], real = globalThis.fetch;
+  globalThis.fetch = async (url, { body }) => {
+    seen.push(JSON.parse(body).messages);
+    const sentence = seen.length < 4 ? 'The zebra grows.' : 'The child grows because the human helps the child.';
+    return new Response(JSON.stringify({ message: { content: JSON.stringify({ thought: 'my argument', sentence }) } }));
+  };
+  try {
+    const { think } = await import('./thinker.js');
+    const { thought } = await think({ who: 0, topic: 'x', model: 'gemma3:4b', gpu: null });
+    assert.equal(thought, 'my argument');
+  } finally { globalThis.fetch = real; }
+  const retries = seen.slice(1).map((m) => m.at(-1).content);
+  assert.equal(retries.length, 3);
+  for (const m of seen) assert.ok(m.length <= 3);
+  for (const r of retries) { assert.match(r, /do not exist in your language: zebra/); assert.match(r, /my argument/); assert.doesNotMatch(r, /The zebra grows/); }
+  assert.equal(new Set(retries).size, 3);
 });

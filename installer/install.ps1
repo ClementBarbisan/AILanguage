@@ -74,7 +74,7 @@ try {
   if (-not (Get-Command ollama -ErrorAction SilentlyContinue)) {
     Write-Host "`nNova and Rook think with Gemma, which runs in Ollama."
     $stored = if ($env:OLLAMA_MODELS) { $env:OLLAMA_MODELS } else { Join-Path $HOME '.ollama\models' }
-    if (Test-Path (Join-Path $stored 'manifests\registry.ollama.ai\library\gemma3\12b')) { Write-Host 'Gemma is still on this computer from before, so only Ollama itself is needed.' }
+    if (Test-Path (Join-Path $stored 'manifests\registry.ollama.ai\library\gemma3\4b')) { Write-Host 'Gemma is still on this computer from before, so only Ollama itself is needed.' }
     Install-Tool 'Ollama' 'Ollama.Ollama' 'https://ollama.com'
   }
   if (Get-Command ollama -ErrorAction SilentlyContinue) {

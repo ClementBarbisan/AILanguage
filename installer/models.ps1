@@ -22,7 +22,9 @@ function Measure-Model($name, $layers) {
   $body = @{ model = $name; prompt = 'Write a long story about a river.'; stream = $false; keep_alive = '1m'; options = $options } | ConvertTo-Json
   try {
     $r = Invoke-RestMethod "$Url/api/generate" -Method Post -Body $body -ContentType 'application/json' -TimeoutSec 180
-    $loaded = @((Invoke-RestMethod "$Url/api/ps" -TimeoutSec 10).models) | Where-Object { $_.name -eq $name } | Select-Object -First 1
+    # A model made from this one (such as another project's) shares its weights: Ollama may list them under that name.
+    $names = @($name) + @(Get-Models | Where-Object { $_.details.parent_model -eq $name } | ForEach-Object { $_.name })
+    $loaded = @((Invoke-RestMethod "$Url/api/ps" -TimeoutSec 10).models) | Where-Object { $_.name -in $names } | Sort-Object { $_.name -ne $name } | Select-Object -First 1
     if (-not $loaded -or -not $r.eval_duration) { return $null }
     return [pscustomobject]@{ Speed = [math]::Round($r.eval_count / ($r.eval_duration / 1e9), 1); OnCard = [math]::Round(100 * $loaded.size_vram / $loaded.size) }
   } catch { return $null }

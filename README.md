@@ -6,7 +6,7 @@ Two AIs on your own computer debate in a language they invented, and you try to 
 
 Open **Install IATalk** in this folder. It copies the app for your user account, adds shortcuts, and asks before it installs anything that is missing: Node.js, Ollama and Gemma (about 3.3 GB). It first looks for the models that are already on the computer, and downloads nothing twice. Then open **IATalk** from the desktop. Close its window in the taskbar to stop it.
 
-Opening the installer of a newer version updates the app and keeps your notes and their language. To remove IATalk, use Settings > Apps.
+Opening the installer of a newer version closes IATalk if it is open, updates it, and keeps your notes and their language. To remove IATalk, use Settings > Apps.
 
 To give it to someone else, build `dist/IATalk-Setup.zip`, which contains none of your data:
 

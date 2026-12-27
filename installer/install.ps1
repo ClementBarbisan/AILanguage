@@ -20,6 +20,18 @@ function Install-Tool($name, $id, $site) {
     Update-SessionPath
   }
 }
+# Closes the installed copy if it is open: until then, the old version would go on. Everything is already saved.
+function Stop-Installed {
+  $script = Join-Path $Target 'start.ps1'
+  $windows = @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { "$($_.CommandLine)".IndexOf($script, [StringComparison]::OrdinalIgnoreCase) -ge 0 })
+  foreach ($window in $windows) {
+    # Without its server, the window closes by itself.
+    Get-CimInstance Win32_Process -Filter "ParentProcessId=$($window.ProcessId) AND Name='node.exe'" | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
+    Wait-Process -Id $window.ProcessId -Timeout 10 -ErrorAction SilentlyContinue
+    if (Get-Process -Id $window.ProcessId -ErrorAction SilentlyContinue) { throw 'IATalk is still open. Close its window, then run this installer again.' }
+  }
+  if ($windows) { Write-Host 'IATalk was open. It is closed now, to update it.' }
+}
 
 try {
   if (-not (Test-Path (Join-Path $source 'server.js'))) { throw "The app files are missing next to the installer." }
@@ -38,6 +50,7 @@ try {
 
   # The app. Conversations, notes and the language in the target folder are never touched.
   New-Item -ItemType Directory -Force $Target | Out-Null
+  Stop-Installed
   $files = @(Get-ChildItem $source -File | Where-Object { ($_.Extension -in '.js', '.html' -and $_.Name -notlike '*.test.js') -or $_.Name -in 'package.json', 'README.md' })
   $files += Get-ChildItem $PSScriptRoot -File | Where-Object { $_.Name -in 'IATalk.cmd', 'start.ps1', 'autostart.ps1', 'models.ps1', 'uninstall.ps1' }
   if ((Resolve-Path $Target).Path.TrimEnd('\') -ne (Resolve-Path $source).Path.TrimEnd('\')) { $files | Copy-Item -Destination $Target -Force }

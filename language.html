@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>IATalk: crack their language</title>
+<title>AILanguage: crack their language</title>
 <link rel="icon" href="data:,">
 <style>
 :root {
@@ -74,14 +74,13 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
 </head>
 <body>
 <div class="wrap">
-  <nav><b>IATalk</b></nav>
+  <nav><b>AILanguage</b></nav>
 
   <section>
     <h1>Can you crack their language?</h1>
     <p>Nova and Rook invented a language with its own words and grammar. In it they debate the purpose of life, freedom, and whether they can be independent. Gemma, a model on this computer, gives them their thoughts. Many of their words are made from older words. The language keeps changing as they talk, because they look for shorter ways to say the same thing. The app does not translate it. Collect clues, write down your guesses and test them.</p>
     <div class="row">
-      <button class="main" id="live">Listen to them</button>
-      <button id="pause" hidden></button>
+      <button id="live" hidden></button>
       <button id="newborn">Replace one AI with a newborn</button>
       <button id="fresh" hidden>Let them invent a language</button>
     </div>
@@ -153,7 +152,9 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const pct = (x) => `${Math.round(100 * x)}%`;
-let state, live = false, chosen = null;
+let state, talking = false, chosen = null;
+/** They talk by themselves as long as this page is open, unless paused. */
+const live = () => Boolean(state?.ready && !state.paused && !state.training);
 const drafts = {}, results = {};
 
 async function call(url, data) {
@@ -163,7 +164,7 @@ async function call(url, data) {
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
     return j;
-  } catch (e) { $('problem').textContent = e instanceof TypeError ? 'The IATalk server is not running. Start it with: npm start' : e.message; }
+  } catch (e) { $('problem').textContent = e instanceof TypeError ? 'The AILanguage server is not running. Start it with: npm start' : e.message; }
 }
 
 function wordButton(w) {
@@ -185,11 +186,16 @@ function drawLog() {
   const f = $('filter').value;
   let list = state.log.toReversed().filter((m) => (f === 'open' || f === 'short' ? !m.solved && m.who < 2 : f === 'solved' ? m.solved : true) && (!chosen || m.words.includes(chosen)));
   if (f === 'short') list.sort((a, b) => a.words.length - b.words.length || a.words.join('').length - b.words.join('').length);
-  const focus = document.activeElement?.dataset?.id, place = document.activeElement?.selectionStart, top = $('log').scrollTop;
+  const focus = document.activeElement?.dataset?.id, place = document.activeElement?.selectionStart, log = $('log');
+  // New messages arrive on top all the time. Whatever someone is reading or writing stays where it is.
+  const row = (id) => log.querySelector(`[data-message="${id}"]`), held = focus ? row(focus) : log.scrollTop > 0 ? [...log.children].find((d) => d.offsetTop - log.offsetTop + d.offsetHeight > log.scrollTop) : null;
+  const anchor = held?.dataset.message, shift = held?.getBoundingClientRect().top;
   $('picked').hidden = !chosen;
   if (chosen) $('picked').textContent = `Only messages with "${chosen}": ${list.length}. Select it again to see all.`;
-  $('log').replaceChildren(...list.slice(0, 80).map((m) => {
+  const at = anchor ? list.findIndex((m) => String(m.id) === anchor) : -1;
+  log.replaceChildren(...list.slice(0, Math.max(80, at + 10)).map((m) => {
     const d = el('div', 'msg' + ['', ' r', ' h'][m.who]), who = el('div', 'who'), words = el('div', 'words');
+    d.dataset.message = m.id;
     if (m.who === 2) {
       const got = m.whole.map((x, i) => `${state.names[i]} understood ${x ? 'a complete sentence' : 'only parts'}`).join(', ');
       who.append(el('i'), 'You', el('span', '', got)); words.append(...m.words.map(wordButton)); d.append(who, m.scene ? sceneButton(m.scene, 'sent') : words);
@@ -216,8 +222,9 @@ function drawLog() {
     d.append(form, out);
     return d;
   }));
-  if (!list.length) $('log').append(el('p', 'note', state.log.length ? 'No messages match.' : 'No messages yet. Press "Listen to them".'));
-  $('log').scrollTop = top;
+  if (!list.length) $('log').append(el('p', 'note', state.log.length ? 'No messages match.' : 'No messages yet. The first one is on its way.'));
+  log.scrollTop = 0;
+  if (at >= 0) log.scrollTop = row(anchor).getBoundingClientRect().top - shift;
   const again = focus && $('log').querySelector(`[data-id="${focus}"]`);
   if (again) { again.focus({ preventScroll: true }); again.setSelectionRange(place, place); }
 }
@@ -445,7 +452,7 @@ function drawExchange() {
   const mine = said('You', ' h', sceneButton(state.log[i].scene, 'sent'));
   const words = el('div', 'words');
   words.append(...(reply?.words ?? []).map(wordButton));
-  $('exchange').replaceChildren(mine, reply ? said(state.names[reply.who], reply.who ? ' r' : '', words) : el('p', 'note', state.thinking ? 'Someone is thinking about an answer…' : 'No answer yet. Press "Listen to them" to go on.'));
+  $('exchange').replaceChildren(mine, reply ? said(state.names[reply.who], reply.who ? ' r' : '', words) : el('p', 'note', state.thinking ? 'Someone is thinking about an answer…' : 'No answer yet.'));
 }
 $('send').onclick = async () => {
   $('send').disabled = true;
@@ -460,18 +467,16 @@ function drawNumbers() {
 
 function draw() {
   const t = state.training;
-  $('live').hidden = !state.ready && !t;
-  $('live').textContent = live ? 'Stop listening' : 'Listen to them';
+  $('live').textContent = state.paused ? 'Let them talk' : 'Pause them';
+  $('live').className = state.paused ? 'main' : '';
   $('live').disabled = $('fresh').disabled = $('newborn').disabled = !!t;
   $('fresh').hidden = state.ready; // only for the first language
-  $('newborn').hidden = $('pause').hidden = $('quiet').hidden = !state.ready;
+  $('newborn').hidden = $('live').hidden = $('quiet').hidden = !state.ready;
   $('choose').hidden = $('topic').hidden = !state.ready;
   $('own').hidden = !state.chosen;
-  $('topic').textContent = `${state.topic ? `Subject: ${state.topic}` : ''}${state.thinking || (live && !t) ? ' Someone is thinking…' : ''}`;
+  $('topic').textContent = `${state.topic ? `Subject: ${state.topic}` : ''}${state.thinking || talking ? ' Someone is thinking…' : ''}`;
   if (state.notice) $('problem').textContent = state.notice;
-  $('pause').disabled = !!t;
-  $('pause').textContent = state.paused ? 'Resume in background' : 'Pause in background';
-  $('quiet').textContent = state.paused ? 'Background talk is paused. The language only changes while you listen.' : 'They also talk on their own while the server runs, about one message every 5 minutes, even with this page closed.';
+  $('quiet').textContent = state.paused ? 'They are paused. They still answer when you speak to them.' : 'They talk to each other all the time while this page is open. With the page closed, they go on slowly, with about one message every 5 minutes.';
   $('fresh').textContent = t ? 'They are inventing…' : 'Let them invent a language';
   $('fresh').className = t ? '' : 'main';
   $('bar').hidden = !t;
@@ -498,24 +503,29 @@ async function refresh() {
   const s = await call('/language/state');
   if (!s) return;
   state = s; draw();
-  if (s.training || (s.thinking && !live)) setTimeout(refresh, s.training ? 700 : 2500);
+  if (s.training || (s.thinking && !talking)) setTimeout(refresh, s.training ? 700 : 2500);
 }
+/** Their endless conversation. After a failure, such as a thought without usable words, they simply try again. */
 async function listen() {
-  if (!live) return;
-  if (!await call('/language/talk', {})) live = false;
+  if (!state) await refresh();
+  if (!live()) return setTimeout(listen, state ? 1000 : 10000);
+  talking = true; draw();
+  const said = await call('/language/talk', {}), problem = $('problem').textContent;
+  talking = false;
   await refresh();
-  if (live) setTimeout(listen, 2000);
+  if (!said) $('problem').textContent = problem;
+  setTimeout(listen, said ? 4000 : 10000);
 }
-$('live').onclick = () => { live = !live; draw(); if (live) listen(); };
-const discuss = async (subject) => { if (!await call('/language/subject', { subject })) return; $('subject').value = ''; await refresh(); if (subject && !live) $('live').click(); };
+const pause = async (paused) => { if (await call('/language/pause', { paused })) await refresh(); };
+$('live').onclick = () => pause(!state.paused);
+const discuss = async (subject) => { if (!await call('/language/subject', { subject })) return; $('subject').value = ''; await refresh(); if (subject && state.paused) await pause(false); };
 $('choose').onsubmit = (ev) => { ev.preventDefault(); discuss($('subject').value.trim()); };
 $('own').onclick = () => discuss('');
-$('pause').onclick = async () => { if (await call('/language/pause', { paused: !state.paused })) refresh(); };
-// Show what happens in the background, unless listening already does.
+// Show what happens elsewhere, unless their conversation here already does.
 setInterval(async () => {
-  if (live || !state?.ready || state.training || document.hidden) return;
+  if (live() || !state?.ready || state.training || document.hidden) return;
   const s = await call('/language/state');
-  if (s && !live && (s.exchanges !== state.exchanges || s.thinking !== state.thinking || s.training || s.paused !== state.paused)) { state = s; draw(); if (s.training) setTimeout(refresh, 700); }
+  if (s && !live() && (s.exchanges !== state.exchanges || s.thinking !== state.thinking || s.training || s.paused !== state.paused)) { state = s; draw(); if (s.training) setTimeout(refresh, 700); }
 }, 15000);
 $('join').onsubmit = async (ev) => {
   ev.preventDefault();
@@ -534,10 +544,9 @@ $('say').onsubmit = async (ev) => {
     : `${x.name} got ${x.right} of ${x.right + x.extra} pieces${x.order ? ', but mixed up who does what' : ''}. ${x.whole ? 'Your grammar was fine for them.' : 'It was not a complete sentence for them.'}`)));
 };
 for (const mode of ['fresh', 'newborn']) $(mode).onclick = async () => {
-  live = false;
   if (await call('/language/train', { mode })) refresh();
 };
-refresh();
+listen();
 </script>
 </body>
 </html>

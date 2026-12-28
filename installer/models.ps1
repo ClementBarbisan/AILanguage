@@ -56,7 +56,7 @@ try {
   if (-not $use) { Write-Host 'Without a model, Nova and Rook can not think.'; exit 0 }
   Write-Host "Testing where $use runs. This can take a minute..."
   $usual = Measure-Model $use
-  if (-not $usual) { Write-Host 'The test did not work. IATalk leaves the choice to Ollama.'; Remove-Item $settings -Force -ErrorAction SilentlyContinue; exit 0 }
+  if (-not $usual) { Write-Host 'The test did not work. AILanguage leaves the choice to Ollama.'; Remove-Item $settings -Force -ErrorAction SilentlyContinue; exit 0 }
   Write-Host "  Ollama's own choice: $($usual.OnCard)% on the graphics card, $($usual.Speed) tokens per second."
   $layers = $null
   $size = ($here | Where-Object { $_.name -eq $use }).size
@@ -68,7 +68,7 @@ try {
   }
   if ($layers) {
     @{ model = $use; num_gpu = $layers } | ConvertTo-Json | Set-Content $settings -Encoding ASCII
-    Write-Host "IATalk will put all of $use on the graphics card."
+    Write-Host "AILanguage will put all of $use on the graphics card."
   } else {
     Remove-Item $settings -Force -ErrorAction SilentlyContinue
     if ($usual.OnCard -eq 100) { Write-Host "$use already runs on the graphics card. Nothing to change." }

@@ -1,4 +1,4 @@
-# Starts Ollama if needed, then IATalk, and opens the page. Closing the window stops IATalk.
+# Starts Ollama if needed, then AILanguage, and opens the page. Closing the window stops AILanguage.
 param([switch]$OllamaOnly, [switch]$NoBrowser)
 function Test-Page($url) { try { return (Invoke-WebRequest $url -UseBasicParsing -TimeoutSec 4).Content } catch { return $null } }
 
@@ -13,8 +13,8 @@ $app = if (Test-Path (Join-Path $PSScriptRoot 'server.js')) { $PSScriptRoot } el
 $port = if ($env:PORT) { $env:PORT } else { 4173 }
 $page = "http://localhost:$port/language"
 $check = "http://127.0.0.1:$port/language"   # quicker than the name "localhost"
-if ((Test-Page $check) -match 'IATalk') {
-  Write-Host 'IATalk is already running.'
+if ((Test-Page $check) -match 'AILanguage') {
+  Write-Host 'AILanguage is already running.'
   if (-not $NoBrowser) { Start-Process $page }
   exit 0
 }
@@ -22,8 +22,8 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) { Write-Host 'Node.js
 $server = Start-Process node -ArgumentList 'server.js' -WorkingDirectory $app -NoNewWindow -PassThru
 $null = $server.Handle   # keeps the exit code available
 for ($i = 0; $i -lt 20 -and -not $server.HasExited -and -not (Test-Page $check); $i++) { Start-Sleep -Milliseconds 500 }
-if ($server.HasExited) { Write-Host "IATalk could not start. Port $port may be in use by another program."; exit 1 }
+if ($server.HasExited) { Write-Host "AILanguage could not start. Port $port may be in use by another program."; exit 1 }
 if (-not $NoBrowser) { Start-Process $page }
-Write-Host 'Close this window to stop IATalk.'
+Write-Host 'Close this window to stop AILanguage.'
 $server.WaitForExit()
 exit $server.ExitCode

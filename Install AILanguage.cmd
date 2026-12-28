@@ -1,7 +1,7 @@
 @echo off
-title Install IATalk
+title Install AILanguage
 if not exist "%~dp0installer\install.ps1" (
-  echo Please extract the whole zip file first, then open "Install IATalk" from the extracted folder.
+  echo Please extract the whole zip file first, then open "Install AILanguage" from the extracted folder.
   pause
   exit /b 1
 )

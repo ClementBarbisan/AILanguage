@@ -95,7 +95,7 @@ export async function think({ who, topic, history = [], model, keep = '5m', gpu 
         messages.splice(2, 2, { role: 'user', content: `${thought ? `Your argument: ${thought}\n\n` : ''}Your last sentence was refused: ${e.message}. Write a new "sentence" for this argument. Begin with "${OPENINGS[attempt % OPENINGS.length]}", and use only two short parts and simple words from the list.` });
       }
     }
-    throw new Error(`Gemma found no usable sentence (${problem.message}). Try again.`);
+    throw new Error(`Gemma found no usable sentence (${problem.message}).`);
   } catch (e) {
     if (e.cause?.code === 'ECONNREFUSED') throw new Error('Ollama is not running. Start it so that Nova and Rook can think.');
     if (e.name === 'TimeoutError') throw new Error('Gemma took too long to answer.');

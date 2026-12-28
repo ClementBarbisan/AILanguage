@@ -125,7 +125,7 @@ test('words are varied, and derived words come from the words they are made of',
 });
 
 test('a language from before the new subject is kept aside, not lost', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'iatalk-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ailanguage-'));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   const file = path.join(dir, 'language.json');
   fs.writeFileSync(file, '{"minds":[1,2]}');
@@ -134,7 +134,7 @@ test('a language from before the new subject is kept aside, not lost', (t) => {
 });
 
 test('they debate through the language, meanings stay secret, and everything survives a restart', async (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'iatalk-'));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ailanguage-'));
   t.after(() => fs.rmSync(dir, { recursive: true }));
   const asked = [], thinker = async (x) => { asked.push(structuredClone(x)); return { thought: 'a secret thought', meaning: randomMeaning(Math.random, { levels: 1 }) }; };
   const file = pathToFileURL(path.join(dir, 'language.json')), a = new LanguageStore(file, 16, thinker);

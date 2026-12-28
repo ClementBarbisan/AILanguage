@@ -1,14 +1,14 @@
-# IATalk
+# AILanguage
 
 Two AIs on your own computer debate in a language they invented, and you try to decipher it. Nothing is sent to the internet.
 
 ## Install (Windows)
 
-Open **Install IATalk** in this folder. It copies the app for your user account, adds shortcuts, and asks before it installs anything that is missing: Node.js, Ollama and Gemma (about 3.3 GB). It first looks for the models that are already on the computer, and downloads nothing twice. Then open **IATalk** from the desktop. Close its window in the taskbar to stop it.
+Open **Install AILanguage** in this folder. It copies the app for your user account, adds shortcuts, and asks before it installs anything that is missing: Node.js, Ollama and Gemma (about 3.3 GB). It first looks for the models that are already on the computer, and downloads nothing twice. Then open **AILanguage** from the desktop. Close its window in the taskbar to stop it.
 
-Opening the installer of a newer version closes IATalk if it is open, updates it, and keeps your notes and their language. To remove IATalk, use Settings > Apps.
+Opening the installer of a newer version closes AILanguage if it is open, updates it, and keeps your notes and their language. The app was called IATalk before: an installed IATalk is replaced, and its language and notes move along. To remove AILanguage, use Settings > Apps.
 
-To give it to someone else, build `dist/IATalk-Setup.zip`, which contains none of your data:
+To give it to someone else, build `dist/AILanguage-Setup.zip`, which contains none of your data:
 
 ```powershell
 npm run package
@@ -26,7 +26,7 @@ Then open http://localhost:4173.
 
 ## Use the graphics card
 
-When the graphics card is small or busy, Ollama can leave part of `gemma3:4b` on the processor, which is slow. The installer measures this. If the whole model runs faster on your graphics card, IATalk puts it there from then on. When the card is too full, it goes back to Ollama's own choice.
+When the graphics card is small or busy, Ollama can leave part of `gemma3:4b` on the processor, which is slow. The installer measures this. If the whole model runs faster on your graphics card, AILanguage puts it there from then on. When the card is too full, it goes back to Ollama's own choice.
 
 To check the models and the card again, for example after a new driver or card:
 
@@ -59,7 +59,7 @@ Two small learners, called Nova and Rook, start without words and train for abou
 - **Thinking**: Gemma (`gemma3:4b` in Ollama) decides what each of them wants to say, in plain English limited to ideas the language has words for. It takes about 2 to 5 seconds per message, and sometimes it finds no usable sentence.
 - **Language**: the sentence is carried by the invented language. The partner only gets what it understood, and answers that.
 
-Type a subject on the page to start a conversation about it. Without one, they go through their own questions about the purpose of life, freedom and independence. Subjects outside their vocabulary are discussed through the ideas they have.
+They talk to each other all the time while the page is open, and you decipher what they say. **Pause them** when you want silence. Type a subject on the page to start a conversation about it. Without one, they go through their own questions about the purpose of life, freedom and independence. Subjects outside their vocabulary are discussed through the ideas they have.
 
 What the app gives them, and what they work out:
 
@@ -72,7 +72,7 @@ What the app gives them, and what they work out:
 
 Every exchange changes both of them a little. Sometimes a speaker clips a word, shifts a sound or tries another grammar rule, and the partner adopts it or not. What takes less effort and is still understood spreads more easily, so sentences get shorter over time.
 
-While the server runs they also talk on their own, even with the page closed: small talk every minute, and one message every 5 minutes, because Gemma needs the graphics card. You can pause it on the page.
+With the page closed they go on more slowly while the server runs: small talk every minute, and one message every 5 minutes, because Gemma needs the graphics card. Pausing them on the page stops this too.
 
 ### You decipher it
 

@@ -46,4 +46,4 @@ const server = http.createServer(async (req, res) => {
 // Nova and Rook keep talking while the server runs, also when no page is open.
 setInterval(() => language.background().catch((e) => console.error('Background talk failed:', e.message)), 60000);
 
-server.listen(PORT, '127.0.0.1', () => console.log(`IATalk is ready: http://localhost:${PORT}`));
+server.listen(PORT, '127.0.0.1', () => console.log(`AILanguage is ready: http://localhost:${PORT}`));

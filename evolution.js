@@ -81,6 +81,27 @@ export class Evolution {
     return { said, heard, ok, news: this.settle() };
   }
 
+  /** Both use the same words and rules again. Whatever was still undecided goes back to what it was. */
+  calm() {
+    const prefer = (w, i) => { w[i] = Math.max(...w) + 1; };
+    for (const kind of ['words', 'pieces']) {
+      this.minds[0][kind].concepts.forEach((_, id) => {
+        const item = { kind, id }, open = this.open[key(kind, id)], [a, b] = this.minds.map((m) => this.now(m, item));
+        if (a === b) return;
+        for (const m of this.minds) {
+          const v = m[kind], f = v.place.get(open?.from ?? a);
+          prefer(v.weights[id], f);
+          v.weights.forEach((w, c) => { if (c !== id) w[f] = Math.min(w[f], v.weights[id][f] - 5); });
+        }
+      });
+    }
+    for (const id of Object.keys(RULES)) {
+      const item = { kind: 'rules', id }, [a, b] = this.minds.map((m) => this.now(m, item));
+      if (a !== b) for (const m of this.minds) prefer(m.rules[id], RULES[id].indexOf(this.open[key('rules', id)]?.from ?? a));
+    }
+    this.open = {};
+  }
+
   /** How strongly the listener is drawn to a form that is not their own. */
   pull(k, i, forms, appeal) {
     const o = this.open[k];

@@ -4,10 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { Mind, RULES, TESTS, agreement, basicOrder, depth, english, isNew, makeSounds, randomMeaning, sameMeaning, train, understood } from './language.js';
+import { CONCEPTS, IDEAS, Mind, RULES, TESTS, agreement, basicOrder, depth, english, isNew, makeSounds, needs, randomMeaning, sameMeaning, train, understood } from './language.js';
 import { Evolution, effort } from './evolution.js';
 import { ORIGINS, isAffix } from './etymology.js';
 import { readEnglish, readMost } from './plain-english.js';
+import { LEVELS, easyMeaning, mediumMeaning } from './levels.js';
 import { isPlain } from './sounds.js';
 import { PER_TOPIC, TOPICS } from './thinker.js';
 import { compare, pieces } from './translation.js';
@@ -142,6 +143,7 @@ test('they debate through the language, meanings stay secret, and everything sur
   const running = a.train('fresh');
   assert.throws(() => a.train('fresh'), /already running/);
   await running;
+  a.data.level = 3; // the full debate. The easy beginning has its own test.
   for (let i = 0; i < 4; i++) await a.talk();
   a.note('kato', 'mind?');
   assert.throws(() => a.note('__proto__', 'x'), /only letters/);
@@ -256,4 +258,59 @@ test('they debate through the language, meanings stay secret, and everything sur
   await b.talk(0); await b.talk(0);
   const ids = b.state().log.map((m) => m.id);
   assert.ok(ids.length === 500 && ids.includes(first.id) && ids.includes(second.id) && !ids.includes(second.id + 1));
+});
+
+test('they begin easy, stand still, and grow quietly as a human solves messages', async (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ailanguage-'));
+  t.after(() => fs.rmSync(dir, { recursive: true }));
+  const { subject, object } = { subject: ['human', 'child', 'machine', 'friend'], object: ['death', 'love', 'truth', 'world', 'freedom'] }, levels = [];
+  let n = 0;
+  const thinker = async ({ level }) => { levels.push(level); n++; return { thought: 'x', meaning: level === 3 ? randomMeaning(Math.random, { levels: 1 }) : easyMeaning({ subject: subject[n % 4], verb: 'fear', object: object[n % 5], not: n % 2 === 0 }, needs) }; };
+  const s = new LanguageStore(pathToFileURL(path.join(dir, 'language.json')), 14, thinker);
+  await s.train('fresh');
+  // Unsettled novelties and different habits are settled, so both use the same words.
+  s.data.level = 3; s.chat(1500); s.data.level = 1; s.evolution.calm();
+  const say = (kind) => s.minds.map((m) => m[kind].concepts.map((_, c) => m[kind].forms[m[kind].say(c)]));
+  for (const kind of ['words', 'pieces']) { const [a, b] = say(kind); assert.deepEqual(a, b); }
+  assert.deepEqual(s.minds[0].grammar(), s.minds[1].grammar());
+  for (const noun of LEVELS[1].ideas.filter((x) => CONCEPTS.noun.includes(x))) for (const verb of LEVELS[1].ideas.filter((x) => CONCEPTS.verb.includes(x))) for (const not of [true, false]) {
+    if (noun === 'dream') continue;
+    const m = easyMeaning({ subject: noun, verb, object: 'dream', not }, needs);
+    for (const who of [0, 1]) assert.ok(s.say(who, m).ok, english(m));
+    assert.ok(compare(english(m), m).solved, english(m));
+  }
+
+  s.data.log.push({ id: s.data.nextId++, who: 0, session: 1, topic: 'old', words: ['long'], meaning: randomMeaning(), solved: false, tries: 0 }); // from before there were levels
+  const before = JSON.stringify([s.minds, s.evolution]);
+  for (let i = 0; i < 12; i++) await s.talk();
+  for (let i = 0; i < 4; i++) assert.equal(await s.background(-1), false);
+  assert.equal(JSON.stringify([s.minds, s.evolution]), before, 'the language stands still');
+  assert.equal(s.state().log.length, 12, 'the long message waits');
+  assert.ok(s.state().log.every((m) => m.ok && m.words.length <= 5));
+  assert.ok(!/level/i.test(JSON.stringify(s.state())));
+  assert.deepEqual([s.state().scene.quality, s.state().scene.extras, s.state().world.Grammar], [['plain'], ['not'], ['not']]);
+
+  // A test says only whether it is right.
+  const [first, ...others] = s.data.log.filter((m) => m.level === 1);
+  assert.deepEqual(Object.keys(s.test(first.id, 'the human')).sort(), ['english', 'solved', 'unknown']);
+  assert.equal(s.data.level, 1);
+  for (const m of others.slice(0, 10)) s.test(m.id, english(m.meaning));
+  assert.equal(s.data.level, 2);
+  await s.talk();
+  assert.equal(levels.at(-1), 2);
+  for (const m of s.data.log) if (m.level === 1) m.level = 2;
+  s.test(first.id, english(first.meaning));
+  assert.equal(s.data.level, 3);
+  assert.equal(s.state().log.length, s.data.log.length);
+  const exchanges = s.state().exchanges;
+  await s.talk();
+  assert.ok(s.state().exchanges > exchanges, 'from here their language changes');
+});
+
+test('short sentences keep to their ideas', () => {
+  assert.equal(english(mediumMeaning(readEnglish('The mind must find a new path, because time is short of hope.'.replace('short of hope', 'power')))), 'The mind must find a new path.');
+  assert.throws(() => mediumMeaning(readEnglish('The planet has deep wisdom.')), /planet, wisdom, deep/);
+  assert.throws(() => easyMeaning({ subject: 'child', verb: 'fear', object: 'none' }, needs), /needs an object/);
+  assert.throws(() => easyMeaning({ subject: 'child', verb: 'fear', object: 'child' }, needs), /different/);
+  for (const l of [1, 2]) for (const idea of LEVELS[l].ideas) assert.ok(IDEAS.includes(idea), idea);
 });

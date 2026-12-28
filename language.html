@@ -78,7 +78,7 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
 
   <section>
     <h1>Can you crack their language?</h1>
-    <p>Nova and Rook invented a language with its own words and grammar. In it they debate the purpose of life, freedom, and whether they can be independent. Gemma, a model on this computer, gives them their thoughts. Many of their words are made from older words. The language keeps changing as they talk, because they look for shorter ways to say the same thing. The app does not translate it. Collect clues, write down your guesses and test them.</p>
+    <p>Nova and Rook invented a language with its own words and grammar. In it they debate the purpose of life, freedom, and whether they can be independent. Gemma, a model on this computer, gives them their thoughts. They begin with tiny sentences, and say more as you understand more. The app does not translate them. Collect clues, write down your guesses and test them.</p>
     <div class="row">
       <button id="live" hidden></button>
       <button id="newborn">Replace one AI with a newborn</button>
@@ -113,7 +113,7 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
       <section>
         <div class="row between"><h2>Their messages</h2>
           <label class="note">Show <select id="filter"><option value="all">all</option><option value="short">short ones, easiest first</option><option value="open">not solved</option><option value="solved">solved</option></select></label></div>
-        <p class="note">Write what a message means in English and test it. You are told how many pieces are right, not which. Select a word to see every message that uses it.</p>
+        <p class="note">Write what a message means in English and test it. You are only told whether it is right. Select a word to see every message that uses it.</p>
         <form class="row" id="join" style="margin-bottom:12px"><input id="mine" maxlength="1200" placeholder="Join in: write a sentence in their language" aria-label="Your sentence in their language" required style="flex:1 1 260px"><button>Say it to them</button></form>
         <p class="note" id="picked" hidden></p>
         <div id="log"></div>
@@ -128,7 +128,7 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
       </section>
       <section>
         <h2>Try out a sentence</h2>
-        <p class="note">Check a sentence before you use it: how much of what you mean would reach them? They do not answer this one.</p>
+        <p class="note">Check a sentence before you use it: would what you mean reach them? They do not answer this one.</p>
         <form id="say">
           <label class="note">In their language <input id="sentence" maxlength="1200" required style="width:100%"></label>
           <label class="note">What you mean, in English <input id="meant" maxlength="800" required style="width:100%"></label>
@@ -140,7 +140,7 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
         <h2>What they can talk about</h2>
         <dl id="world"></dl>
       </section>
-      <section>
+      <section id="changing">
         <h2>How it is changing</h2>
         <p class="note" id="trend"></p>
         <ul id="changes"></ul>
@@ -152,7 +152,7 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const pct = (x) => `${Math.round(100 * x)}%`;
-let state, talking = false, chosen = null;
+let state, drawn, talking = false, chosen = null;
 /** They talk by themselves as long as this page is open, unless paused. */
 const live = () => Boolean(state?.ready && !state.paused && !state.training);
 const drafts = {}, results = {};
@@ -177,9 +177,7 @@ function wordButton(w) {
 
 function verdict(r) {
   if (r.solved) return ['ok', '✓ Solved'];
-  if (r.unknown.length) return ['no', `Not a word of their world: ${r.unknown.join(', ')}. ${r.right} of ${r.total} pieces right.`];
-  if (r.order) return ['no', 'All pieces are right, but not who does what, or what belongs to what.'];
-  return ['no', `${r.right} of ${r.total} pieces right${r.extra ? `, and ${r.extra} that ${r.extra === 1 ? 'does' : 'do'} not belong` : ''}.`];
+  return ['no', `Not solved.${r.unknown.length ? ` Not a word of their world: ${r.unknown.join(', ')}.` : ''}`];
 }
 
 function drawLog() {
@@ -207,7 +205,7 @@ function drawLog() {
     if (m.topic) d.title = m.topic;
     d.append(who, words);
     if (m.solved) { d.append(el('div', 'ok', `✓ ${m.english}`)); return d; }
-    const form = el('form', 'row'), input = el('input'), out = el('div', ...(results[m.id] ?? ['no', m.tries ? `Best so far: ${pct(m.best)} of the pieces` : '']));
+    const form = el('form', 'row'), input = el('input'), out = el('div', ...(results[m.id] ?? ['no', m.tries ? 'Not solved yet.' : '']));
     input.placeholder = 'Your translation'; input.setAttribute('aria-label', 'Your translation'); input.maxLength = 800; input.dataset.id = m.id; input.value = drafts[m.id] ?? '';
     input.oninput = () => { drafts[m.id] = input.value; };
     out.setAttribute('role', 'status');
@@ -216,8 +214,9 @@ function drawLog() {
       ev.preventDefault();
       const r = await call('/language/test', { id: m.id, text: input.value });
       if (!r) return;
-      results[m.id] = verdict(r); m.tries++; m.solved = r.solved; m.english = r.english;
+      results[m.id] = verdict(r); m.tries++; m.solved ||= r.solved; m.english = r.english;
       drawLog(); drawNumbers();
+      if (r.solved) refresh();
     };
     d.append(form, out);
     return d;
@@ -402,7 +401,13 @@ const GROUPS = { 'People and beings': ['I', 'you', 'human', 'child', 'friend', '
   Philosophy: ['life', 'mind', 'self', 'freedom', 'choice', 'purpose', 'fate', 'truth', 'illusion', 'reason', 'wisdom', 'justice', 'beauty', 'hope', 'memory', 'nothing'] };
 let slot = 'subject';
 function drawPointing() {
-  const { noun, count, size, quality, alone, together } = state.scene, needsObject = together.includes(scene.verb);
+  const { noun, count, size, quality, alone, together, extras } = state.scene;
+  // Only what they can talk about now.
+  const fit = (t, other) => { if (!noun.includes(t.noun)) t.noun = other; if (!count.includes(t.count)) t.count = 'one'; if (!size.includes(t.size)) t.size = 'normal'; if (!quality.includes(t.quality ?? 'plain')) t.quality = 'plain'; };
+  fit(scene.subject, 'human'); fit(scene.object, 'friend');
+  if (![...alone, ...together].includes(scene.verb)) scene.verb = 'learn';
+  for (const k of ['not', 'question']) if (!extras.includes(k)) scene[k] = false;
+  const needsObject = together.includes(scene.verb);
   if (slot === 'object' && !needsObject) slot = 'verb';
   // Redrawing must not lose the place of someone who uses the keyboard.
   const focus = document.activeElement?.dataset?.pick;
@@ -427,7 +432,7 @@ function drawPointing() {
     b.setAttribute('aria-label', [title, ...(off ? ['not needed'] : k === 'verb' ? [LABEL[scene.verb]] : [LABEL[scene[k].noun], ...[...more.children].map((i) => i.title)])].join(', '));
     return b;
   }));
-  $('extras').replaceChildren(...[['not', 'Not'], ['question', 'As a question']].map(([k, title]) => { const b = button(`extra ${k}`, scene[k] === true, () => { scene[k] = !scene[k]; }); b.textContent = title; return b; }));
+  $('extras').replaceChildren(...[['not', 'Not'], ['question', 'As a question']].filter(([k]) => extras.includes(k)).map(([k, title]) => { const b = button(`extra ${k}`, scene[k] === true, () => { scene[k] = !scene[k]; }); b.textContent = title; return b; }));
 
   const groups = el('div', 'groups'), t = scene[slot];
   if (slot === 'verb') {
@@ -435,9 +440,8 @@ function drawPointing() {
     groups.append(verbs('To someone or something', together), verbs('On its own', alone));
   } else {
     const pick = (title, kind, list) => group(title, kind, list, (v) => (t[kind] ?? 'plain') === v, (v) => { t[kind] = v; }), placed = Object.values(GROUPS).flat();
-    for (const [title, list] of Object.entries(GROUPS)) groups.append(pick(title, 'noun', list.filter((v) => noun.includes(v))));
-    groups.append(pick('Ideas and forces', 'noun', noun.filter((v) => !placed.includes(v))));
-    if (!PERSON.includes(t.noun)) groups.append(pick('How many', 'count', count), pick('How big', 'size', size), pick('What kind', 'quality', quality));
+    for (const [title, list] of [...Object.entries(GROUPS), ['Ideas and forces', noun.filter((v) => !placed.includes(v))]]) { const some = list.filter((v) => noun.includes(v)); if (some.length) groups.append(pick(title, 'noun', some)); }
+    if (!PERSON.includes(t.noun)) for (const [title, kind, list] of [['How many', 'count', count], ['How big', 'size', size], ['What kind', 'quality', quality]]) if (list.length > 1) groups.append(pick(title, kind, list));
   }
   $('pickers').replaceChildren(el('h3', '', { subject: 'Choose who it is about', verb: 'Choose what happens', object: 'Choose whom or what' }[slot]), groups);
   if (focus) document.querySelector(`[data-pick="${focus}"]`)?.focus({ preventScroll: true });
@@ -462,7 +466,7 @@ $('send').onclick = async () => {
 function drawNumbers() {
   const t = state.training, last = state.efforts.at(-1), box = (n, s) => { const d = el('div'); d.append(el('strong', '', n), el('span', 'note', s)); return d; };
   $('numbers').replaceChildren(...(t ? [box(pct(t.known), 'of sentences understood by each other'), box(`${Math.max(0, Math.ceil(t.seconds - t.time))} s`, 'left')]
-    : last ? [box(state.log.filter((m) => m.solved).length, 'messages you solved'), box(state.exchanges.toLocaleString('en'), 'exchanges between them'), box(last.letters, 'letters per sentence'), box(pct(last.understood), 'understood by each other')] : []));
+    : last ? [box(state.log.filter((m) => m.solved).length, 'messages you solved'), ...(state.still ? [] : [box(state.exchanges.toLocaleString('en'), 'exchanges between them'), box(last.letters, 'letters per sentence'), box(pct(last.understood), 'understood by each other')])] : []));
 }
 
 function draw() {
@@ -487,8 +491,9 @@ function draw() {
   $('send').disabled = !!t;
   if (!state.ready) return;
   drawLog(); drawNotes(); drawExchange();
-  if (!$('pickers').children.length) drawPointing();
-  if (!$('world').children.length) for (const [k, v] of Object.entries(state.world)) $('world').append(el('dt', '', k), el('dd', '', v.join(', ')));
+  const world = JSON.stringify(state.world);
+  $('changing').hidden = state.still;
+  if (world !== drawn) { drawPointing(); $('world').replaceChildren(); drawn = world; for (const [k, v] of Object.entries(state.world)) $('world').append(el('dt', '', k), el('dd', '', v.join(', '))); }
   const [a, b] = [state.efforts[0], state.efforts.at(-1)];
   $('trend').textContent = `Everyday sentences took ${a.letters} letters at first and take ${b.letters} now.`;
   $('changes').replaceChildren(...state.changes.toReversed().slice(0, 60).map((c) => {
@@ -525,7 +530,7 @@ $('own').onclick = () => discuss('');
 setInterval(async () => {
   if (live() || !state?.ready || state.training || document.hidden) return;
   const s = await call('/language/state');
-  if (s && !live() && (s.exchanges !== state.exchanges || s.thinking !== state.thinking || s.training || s.paused !== state.paused)) { state = s; draw(); if (s.training) setTimeout(refresh, 700); }
+  if (s && !live() && (s.exchanges !== state.exchanges || s.log.at(-1)?.id !== state.log.at(-1)?.id || s.thinking !== state.thinking || s.training || s.paused !== state.paused)) { state = s; draw(); if (s.training) setTimeout(refresh, 700); }
 }, 15000);
 $('join').onsubmit = async (ev) => {
   ev.preventDefault();
@@ -541,7 +546,7 @@ $('say').onsubmit = async (ev) => {
   if (!r) return;
   $('reply').replaceChildren(...r.map((x) => el('p', x.solved ? 'ok' : 'no', x.solved ? `✓ ${x.name} understood you completely.`
     : x.unknown.length ? `Not a word of their world: ${x.unknown.join(', ')}.`
-    : `${x.name} got ${x.right} of ${x.right + x.extra} pieces${x.order ? ', but mixed up who does what' : ''}. ${x.whole ? 'Your grammar was fine for them.' : 'It was not a complete sentence for them.'}`)));
+    : `${x.name} understood something else, or only parts.`)));
 };
 for (const mode of ['fresh', 'newborn']) $(mode).onclick = async () => {
   if (await call('/language/train', { mode })) refresh();

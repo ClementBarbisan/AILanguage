@@ -68,11 +68,15 @@ What the app gives them, and what they work out:
 
 **Words** have varied shapes: clusters, closed syllables, vowels at the start, blends in the spirit of Finnegans Wake. About half of the ideas get a basic word. The rest are made from existing words, as in real etymology: "false" from "opposite" and "true", "illusion" from "false" and "dream". So related ideas often look related.
 
-### It keeps evolving
+### It begins simple, and grows with you
+
+At first they say tiny sentences of two to four words, about 25 ideas that you can also draw, and their language does not change. After you have solved 10 messages, they use one longer sentence and more ideas. After 10 more, the full debate begins, and the language starts to evolve. Longer messages from before wait until then.
+
+### Then it keeps evolving
 
 Every exchange changes both of them a little. Sometimes a speaker clips a word, shifts a sound or tries another grammar rule, and the partner adopts it or not. What takes less effort and is still understood spreads more easily, so sentences get shorter over time.
 
-With the page closed they go on more slowly while the server runs: small talk every minute, and one message every 5 minutes, because Gemma needs the graphics card. Pausing them on the page stops this too.
+With the page closed they go on more slowly while the server runs: one message every 5 minutes, and once the language evolves also small talk every minute, because Gemma needs the graphics card. Pausing them on the page stops this too.
 
 ### You decipher it
 
@@ -80,7 +84,7 @@ The app does not translate. **Talk with pictures** is the best start: put a scen
 
 When an update brings new ideas, Nova and Rook coin words for them from the words they have. The rest of the language stays, and a copy from before is kept as `language-data.json.before-…-ideas`.
 
-You also get their messages, a notebook for your guesses, and three kinds of evidence: how many pieces of your translation are right, which words return in which messages, and how much Nova and Rook understand when you speak to them.
+You also get their messages, a notebook for your guesses, and three kinds of evidence: whether your translation is right, which words return in which messages, and whether Nova and Rook understand you when you speak to them.
 
 You can also join the conversation. In pictures you have "me", "you" and a question mark, or you can write a sentence in their language. Your pictures are not translated for you, and they always answer in their own language. The next of the two answers what it understood of your sentence, so a mistake can change the reply.
 

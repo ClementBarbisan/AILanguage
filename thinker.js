@@ -2,7 +2,8 @@
 // English with only the ideas their invented language has words for. The language then has to carry it.
 import fs from 'node:fs';
 import { CONCEPTS, NAMES, english, needs } from './language.js';
-import { readMost } from './plain-english.js';
+import { readEnglish, readMost } from './plain-english.js';
+import { FULL, allowed, easyMeaning, mediumMeaning } from './levels.js';
 
 const OLLAMA = process.env.OLLAMA_URL ?? 'http://127.0.0.1:11434';
 export const MODELS = ['gemma3:4b']; // the first one that is installed is used
@@ -35,7 +36,6 @@ const verbs = (need) => CONCEPTS.verb.filter((v) => needs(v) === need).join(', '
 const text = (maxLength) => ({ type: 'string', maxLength }), form = (properties) => ({ type: 'object', properties, required: Object.keys(properties) });
 const OPENINGS = ['The mind', 'A human', 'Our life', 'The machine']; // each new attempt has to begin differently, or it makes the same mistake
 const LONGEST = 160; // with more room the small model rambles on, and long sentences are nearly always refused
-const FIRST = form({ thought: text(300), sentence: text(LONGEST) }), AGAIN = form({ sentence: text(LONGEST) });
 const RULES = `You and your partner talk in a language you invented together. It has only these words:
 Nouns: ${CONCEPTS.noun.join(', ')}.
 Verbs with an object: ${verbs('thing')}.
@@ -53,6 +53,43 @@ Examples of the style, about other subjects (never copy them):
 "A word is a small path between us, but it can not share the deep pain of a body."
 "Do you think that nature has a rule, if it creates and changes without reason?"`.replace('between us', 'for us');
 
+const listed = (level) => { const of = (kind) => allowed(level, CONCEPTS[kind]), verb = (need) => of('verb').filter((v) => needs(v) === need).join(', '); return { of, whom: verb('thing'), alone: verb('nothing') }; };
+const easy = listed(1), medium = listed(2);
+const NOT_EASY = 'none'; // the object of a verb that has none
+const EASY_RULES = `You and your partner talk in a language you invented together. It is still very small. It has only these words:
+Nouns: ${easy.of('noun').join(', ')}.
+Verbs with an object: ${easy.whom}.
+Verbs without an object: ${easy.alone}.
+
+Say one tiny sentence that is true and clear for a child, such as "The child follows the friend." It has a subject, a verb and an object. With a verb without an object, "object" is "${NOT_EASY}". "not" is true only when you deny something.
+"thought": your real argument in one short sentence of free English. Then the "subject", "verb" and "object" that say the heart of it.`;
+const MEDIUM_RULES = `You and your partner talk in a language you invented together. It has only these words:
+Nouns: ${medium.of('noun').join(', ')}.
+Verbs with an object: ${medium.whom}.
+Verbs without an object: ${medium.alone}.
+Adjectives: ${[...medium.of('size'), ...medium.of('quality')].join(', ')}. Amounts: ${medium.of('number').join(', ')}.
+Also: the, a, of, my, your, our, its, their, not, can, must, will. ${medium.of('prep').join(', ')} (each followed by a noun).
+
+Answer with two fields.
+"thought": your real argument in one or two sentences of free English.
+"sentence": the heart of it in the language: one simple sentence of 4 to 8 words, with one subject, one verb and one object. Use only the words above and their forms (plural, past). No "because", "if", "but", "and" or "that". It must read as clear, sensible English.
+
+Examples of the style, about other subjects (never copy them):
+"Every child needs a good house."
+"The old maker lost his power."
+"Can a word change the world?"`.replace('his power', 'the power');
+
+/** What each level asks from Gemma, and how its answer becomes a meaning. */
+const STYLES = {
+  1: { rules: EASY_RULES, fields: (history) => { const recent = history.slice(-3).map((h) => { try { return readEnglish(h.text).subject.noun; } catch { return null; } }); return { subject: { enum: easy.of('noun').filter((n) => !recent.includes(n)) }, verb: { enum: easy.of('verb') }, object: { enum: [...easy.of('noun'), NOT_EASY] }, not: { type: 'boolean' } }; }, read: (a) => easyMeaning(a, needs), show: (a) => [a?.subject, a?.verb, a?.object].join(' '),
+    again: () => 'Choose another subject, verb and object for this argument.' },
+  2: { rules: MEDIUM_RULES, fields: () => ({ sentence: text(70) }), read: (a) => mediumMeaning(readEnglish(a.sentence)), show: (a) => a?.sentence,
+    again: (opening) => `Write a new "sentence" for this argument. Begin with "${opening}", and use only 4 to 8 simple words from the list.` },
+  3: { rules: RULES, fields: () => ({ sentence: text(LONGEST) }), show: (a) => a?.sentence,
+    read: (a) => { const m = readMost(a.sentence); if (!m.link && !m.question) throw new Error('Give a reason or a consequence too: join at least two parts'); return m; },
+    again: (opening) => `Write a new "sentence" for this argument. Begin with "${opening}", and use only two short parts and simple words from the list.` },
+};
+
 async function installed(signal) {
   const r = await fetch(`${OLLAMA}/api/tags`, { signal });
   const names = (await r.json()).models.map((m) => m.name), model = MODELS.find((m) => names.includes(m));
@@ -62,37 +99,38 @@ async function installed(signal) {
 
 /** history: [{who, text, clear}] as this speaker experienced it. Returns {thought, meaning}. */
 const nameOf = (who) => NAMES[who] ?? 'A human visitor';
-export async function think({ who, topic, history = [], model, keep = '5m', gpu = gpuSetting(), signal = AbortSignal.timeout(150000) }) {
+export async function think({ who, topic, history = [], level = FULL, model, keep = '5m', gpu = gpuSetting(), signal = AbortSignal.timeout(150000) }) {
   try {
     model ??= await installed(signal);
+    const style = STYLES[level], fields = style.fields(history), first = form({ thought: text(300), ...fields }), again = form(fields);
     const talk = history.map((h) => `${h.who === who ? 'You' : nameOf(h.who)}: ${h.text}${h.clear ? '' : ' (you understood only parts of this)'}`).join('\n');
     const messages = [
-      { role: 'system', content: `${CHARACTER[who]} You are a small artificial mind, and you may change your opinion when an argument is good.\n\n${RULES}` },
+      { role: 'system', content: `${CHARACTER[who]} You are a small artificial mind, and you may change your opinion when an argument is good.\n\n${style.rules}` },
       { role: 'user', content: `The subject you discuss: ${topic}\n\n${talk ? `The conversation so far:\n${talk}\n\nAnswer the last message, from ${nameOf(history.at(-1).who)}, directly: object, give a reason, draw a conclusion, or ask a question that goes deeper. Bring in a new idea, with other nouns and verbs than the last messages. Never begin like an earlier message.` : 'Open the discussion with your own view and a reason.'}` },
     ];
     let problem, thought, layers = gpu?.model === model && gpu.num_gpu ? { num_gpu: gpu.num_gpu } : {};
     // num_ctx is the one Dreamlike_transportation uses: with another, Ollama reloads the model each time the two apps alternate.
-    const chat = (format) => fetch(`${OLLAMA}/api/chat`, { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, messages, stream: false, format, keep_alive: keep, options: { temperature: format === AGAIN ? 1 : 0.8, num_ctx: 8192, num_predict: 260, ...layers } }) });
+    const chat = (format) => fetch(`${OLLAMA}/api/chat`, { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model, messages, stream: false, format, keep_alive: keep, options: { temperature: format === again || level < FULL ? 1 : 0.8, num_ctx: 8192, num_predict: 260, ...layers } }) });
     for (let attempt = 0; attempt < 5; attempt++) {
-      const format = attempt ? AGAIN : FIRST;
+      const format = thought ? again : first;
       let r = await chat(format);
       // Other programs may fill the graphics card. Then Ollama divides the model as it likes.
       if (!r.ok && layers.num_gpu) { await r.body?.cancel(); layers = {}; r = await chat(format); }
       const j = await r.json();
+      if (!r.ok && /repeat limit/.test(j.error)) { problem = new Error('Gemma kept repeating itself'); continue; } // the next attempt usually works
       if (!r.ok) throw new Error(`Ollama: ${String(j.error).slice(0, 200)}`);
       let answer;
       try {
         answer = JSON.parse(j.message.content);
         thought ??= String(answer.thought);
-        const meaning = readMost(answer.sentence), said = english(meaning);
-        if (!meaning.link && !meaning.question) throw new Error('Give a reason or a consequence too: join at least two parts');
+        const meaning = style.read(answer), said = english(meaning);
         if (history.some((h) => h.text === said)) throw new Error('That was already said. Say something new');
         return { thought, meaning };
       } catch (e) {
         problem = e;
-        if (process.env.DEBUG_THINK) console.log('   refused:', e.message, '|', answer?.sentence ?? j.message.content.slice(0, 300));
+        if (process.env.DEBUG_THINK) console.log('   refused:', e.message, '|', style.show(answer) ?? j.message.content.slice(0, 300));
         // Only the reason is given, not the refused sentence: a small model that sees it writes the same one again.
-        messages.splice(2, 2, { role: 'user', content: `${thought ? `Your argument: ${thought}\n\n` : ''}Your last sentence was refused: ${e.message}. Write a new "sentence" for this argument. Begin with "${OPENINGS[attempt % OPENINGS.length]}", and use only two short parts and simple words from the list.` });
+        messages.splice(2, 2, { role: 'user', content: `${thought ? `Your argument: ${thought}\n\n` : ''}Your last sentence was refused: ${e.message}. ${style.again(OPENINGS[attempt % OPENINGS.length])}` });
       }
     }
     throw new Error(`Gemma found no usable sentence (${problem.message}).`);

@@ -2,9 +2,10 @@
 // The page never receives a meaning until a human has found it.
 import fs from 'node:fs';
 import { Worker } from 'node:worker_threads';
-import { IDEAS, Mind, NAMES, PERSONS, TESTS, english, catchUp, randomMeaning, understood } from './language.js';
+import { IDEAS, Mind, NAMES, PERSONS, TESTS, english, catchUp, randomMeaning, sameMeaning, understood } from './language.js';
 import { Evolution, effort } from './evolution.js';
 import { PER_TOPIC, TOPICS, think } from './thinker.js';
+import { ENOUGH, FULL, LEVELS, allowed } from './levels.js';
 import { WORLD, compare } from './translation.js';
 
 const MAX_LOG = 500, BETWEEN = 30; // unseen exchanges between two shown messages
@@ -14,7 +15,7 @@ const HUMAN = 2; // in the archive: 0 is Nova, 1 is Rook
 const tokens = (v) => text(v, 1200).toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const VERSION = 3; // 3: long sentences, words made from other words. Older languages can not carry what they think now.
-const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, paused: false, sample: [], sessions: [], efforts: [], log: [], notes: {}, nextId: 1 };
+const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, level: 1, paused: false, sample: [], sessions: [], efforts: [], log: [], notes: {}, nextId: 1 };
 
 /** What can be drawn. The page shows these only as pictures. */
 export const SCENE = {
@@ -24,6 +25,11 @@ export const SCENE = {
   quality: ['plain', 'good', 'bad', 'new', 'old', 'free', 'strange', 'brave'],
   alone: ['exist', 'grow', 'learn', 'die', 'talk', 'suffer', 'laugh'], together: ['have', 'follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember', 'greet', 'help', 'want', 'destroy'],
 };
+const sceneOf = (level) => (level === FULL ? { ...SCENE, extras: ['not', 'question'] } : {
+  ...Object.fromEntries(['noun', 'alone', 'together'].map((k) => [k, allowed(level, SCENE[k])])),
+  count: ['one', ...allowed(level, SCENE.count)], size: ['normal', ...allowed(level, SCENE.size)], quality: ['plain', ...allowed(level, SCENE.quality)], extras: level === 1 ? ['not'] : ['not', 'question'],
+});
+const worldOf = (level) => (level === FULL ? WORLD : Object.fromEntries(Object.entries({ ...WORLD, Grammar: [] }).map(([k, list]) => [k, k === 'Grammar' ? LEVELS[level].grammar : allowed(level, list)]).filter(([, list]) => list.length)));
 /** Only what can be drawn is accepted. "I" and "you" have no number, size or sign. */
 function cleanScene(scene) {
   const choose = (list, v) => { if (!list.includes(v)) throw new Error('That can not be drawn.'); return v; };
@@ -64,6 +70,18 @@ export class LanguageStore {
   load() {
     this.minds = this.data.minds?.map(Mind.from) ?? null;
     this.evolution = this.minds && new Evolution(this.minds, this.data.evolution);
+    if (this.still) this.evolution?.calm();
+  }
+
+  /** Below the full level nothing changes in their language, so that a human can learn it. */
+  get still() { return LEVELS[this.data.level].still; }
+
+  /** Who has solved enough gets longer sentences about more ideas. The conversation starts again in the new style, about the same subject. */
+  grow() {
+    const { level, log, debate: d } = this.data;
+    if (this.training || level === FULL || log.filter((m) => m.solved && m.level === level).length < ENOUGH) return;
+    this.data.level++;
+    if (d) this.data.debate = { ...d, id: d.id + 1, turn: 0 };
   }
 
   save() {
@@ -80,12 +98,13 @@ export class LanguageStore {
   }
 
   state() {
-    const { sessions, efforts, log, notes } = this.data;
+    const { sessions, efforts, log, notes, level } = this.data;
     return {
-      ready: Boolean(this.minds), training: this.training, error: this.error, names: NAMES, world: WORLD, scene: SCENE, notes, efforts, sessions: sessions.length,
+      ready: Boolean(this.minds), training: this.training, error: this.error, names: NAMES, world: worldOf(level), scene: sceneOf(level), still: this.still, notes, efforts, sessions: sessions.length,
       exchanges: this.evolution?.exchanges ?? 0, topic: this.data.debate?.topic, chosen: Boolean(this.data.debate?.chosen), thinking: Boolean(this.thinking), notice: this.notice, paused: this.data.paused,
       changes: (this.evolution?.changes ?? []).map((c) => (c.kind === 'rules' ? { rule: true, by: c.by, at: c.at } : { from: c.from, to: c.to, by: c.by, at: c.at })),
-      log: log.map(({ scene, id, who, session, topic, words, ok, whole, meaning, solved, best, tries }) => ({ id, who, session, topic, words: scene ? [] : words, ok, whole: who === HUMAN ? whole : undefined, solved, best, tries, english: solved ? english(meaning) : undefined, scene })),
+      // Harder messages from before wait until the human is ready for them.
+      log: log.filter((m) => m.solved || m.who === HUMAN || (m.level ?? FULL) <= level).map(({ scene, id, who, session, topic, words, ok, whole, meaning, solved, tries }) => ({ id, who, session, topic, words: scene ? [] : words, ok, whole: who === HUMAN ? whole : undefined, solved, tries, english: solved ? english(meaning) : undefined, scene })),
     };
   }
 
@@ -153,20 +172,26 @@ export class LanguageStore {
       const history = this.data.log.filter((m) => m.debate === d.id && m.session === session).slice(-8)
         
         .map((m) => (m.who === HUMAN ? { who: HUMAN, text: m.heard[who] || '(words you do not know)', clear: m.whole[who] } : { who: m.who, text: m.who === who ? english(m.meaning) : m.heard, clear: m.who === who || m.ok || m.whole }));
-      const { thought, meaning } = await this.think({ who, topic: d.topic, history, keep });
+      const { thought, meaning } = await this.think({ who, topic: d.topic, history, keep, level: this.data.level });
       // Something changed while they were thinking, or a human spoke: that thought is lost.
       if (this.minds !== minds || this.training || this.data.debate !== d || this.data.log.at(-1)?.id !== heardBefore) return false;
-      this.chat(between);
-      const { said, heard, ok } = this.evolution.exchange(who, meaning);
+      if (!this.still) this.chat(between);
+      const { said, heard, ok } = this.still ? this.say(who, meaning) : this.evolution.exchange(who, meaning);
       d.turn++;
-      this.data.log.push({ id: this.data.nextId++, at: Date.now(), who, session, debate: d.id, topic: d.topic, words: said.sentence, ok, meaning, thought, heard: english(heard.meaning), whole: heard.whole, solved: false, best: 0, tries: 0 });
+      this.data.log.push({ id: this.data.nextId++, at: Date.now(), who, session, debate: d.id, topic: d.topic, words: said.sentence, ok, meaning, thought, heard: english(heard.meaning), whole: heard.whole, solved: false, tries: 0, level: this.data.level });
       // Solved messages are kept longest, then those a human has worked on.
       while (this.data.log.length > MAX_LOG) { const untouched = this.data.log.findIndex((m) => !m.tries), i = untouched >= 0 && untouched < MAX_LOG / 2 ? untouched : this.data.log.findIndex((m) => !m.solved); this.data.log.splice(Math.max(i, 0), 1); }
       this.notice = undefined;
-      this.measure();
+      if (!this.still) this.measure();
       this.save();
       return true;
     } finally { this.thinking = null; done(); }
+  }
+
+  /** Speaks without learning anything from it. */
+  say(who, meaning) {
+    const said = this.minds[who].speak(meaning), heard = this.minds[1 - who].understand(said.sentence);
+    return { said, heard, ok: sameMeaning(meaning, heard.meaning) };
   }
 
   /** A human joins the conversation, in their language only. Each of the two understands what it can. */
@@ -175,7 +200,7 @@ export class LanguageStore {
     const words = tokens(sentence);
     if (!words.length) throw new Error('Write a sentence in their language first.');
     const d = this.subject(), heard = this.minds.map((m) => m.understand(words)), known = this.minds.map((m) => words.some((w) => m.analyse(w)));
-    this.data.log.push({ id: this.data.nextId++, at: Date.now(), who: HUMAN, session: this.data.sessions.length, debate: d.id, topic: d.topic, words, heard: heard.map((h, i) => (known[i] ? english(h.meaning) : '')), whole: heard.map((h) => h.whole), solved: false, best: 0, tries: 1, scene });
+    this.data.log.push({ id: this.data.nextId++, at: Date.now(), who: HUMAN, session: this.data.sessions.length, debate: d.id, topic: d.topic, words, heard: heard.map((h, i) => (known[i] ? english(h.meaning) : '')), whole: heard.map((h) => h.whole), solved: false, tries: 1, level: this.data.level, scene });
     this.save();
   }
   /** A human says something in pictures. It reaches them in the words of the one who will answer, but the page only shows the picture. */
@@ -193,31 +218,32 @@ export class LanguageStore {
   async background(quietFor = 45000) {
     if (!this.minds || this.training || this.thinking || this.data.paused || Date.now() - (this.talked ?? 0) < quietFor) return false;
     this.minutes = (this.minutes ?? 0) + 1;
+    if (this.minutes % SPEAK_EVERY && this.still) return false;
     if (this.minutes % SPEAK_EVERY) { this.chat(QUIET); this.measure(); this.save(); return true; }
     try { return await this.talk(QUIET, '20s'); } catch (e) { this.notice = e.message; return false; }
   }
 
   pause(paused) { this.data.paused = paused === true; this.save(); }
 
-  /** A human tests a translation of one message. */
+  /** A human tests a translation of one message. They only learn whether it is right. */
   test(id, guess) {
     const m = this.data.log.find((x) => x.id === id);
     if (!m || m.who === HUMAN) throw new Error('That message is no longer in the archive.');
     if (!text(guess, 800)) throw new Error('Write a translation first.');
     const r = compare(text(guess, 800), m.meaning);
     m.tries++;
-    m.best = Math.max(m.best, r.right / r.total);
     m.solved ||= r.solved;
+    if (r.solved) this.grow();
     this.save();
-    return { ...r, english: m.solved ? english(m.meaning) : undefined };
+    return { solved: r.solved, unknown: r.unknown, english: m.solved ? english(m.meaning) : undefined };
   }
 
-  /** A human speaks: how much of what they meant reaches Nova and Rook? */
+  /** A human speaks: does what they meant reach Nova and Rook? */
   speak(sentence, meant) {
     this.need();
     const words = tokens(sentence);
     if (!words.length || !text(meant, 800)) throw new Error('Write both the sentence and what you mean.');
-    return this.minds.map((m, i) => { const u = m.understand(words), r = compare(text(meant, 800), u.meaning); return { name: NAMES[i], whole: u.whole, solved: r.solved && u.whole, right: r.right, extra: r.extra, order: r.order, unknown: r.unknown }; });
+    return this.minds.map((m, i) => { const u = m.understand(words), r = compare(text(meant, 800), u.meaning); return { name: NAMES[i], whole: u.whole, solved: r.solved && u.whole, unknown: r.unknown }; });
   }
 
   note(word, note) {

@@ -19,8 +19,8 @@ async function body(req) {
 
 const server = http.createServer(async (req, res) => {
   try {
-    // Only this computer's own page may talk to the server.
-    if (!/^(127\.0\.0\.1|localhost):\d+$/.test(req.headers.host ?? '')) return json(res, 403, { error: 'Local use only' });
+    // Only this computer's own page and the public site (Cloudflare Tunnel -> Apache) may talk to the server.
+    if (!/^((127\.0\.0\.1|localhost):\d+|ailanguage\.clementbarbisan\.com)$/.test(req.headers.host ?? '')) return json(res, 403, { error: 'Local use only' });
     const route = `${req.method} ${req.url}`;
     if (route === 'GET /' || route === 'GET /language') {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });

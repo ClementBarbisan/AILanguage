@@ -6,6 +6,7 @@ import { IDEAS, Mind, NAMES, PERSONS, TESTS, english, catchUp, randomMeaning, sa
 import { Evolution, effort } from './evolution.js';
 import { PER_TOPIC, TOPICS, think } from './thinker.js';
 import { ENOUGH, FULL, LEVELS, allowed } from './levels.js';
+import { act, newRound } from './game.js';
 import { WORLD, compare } from './translation.js';
 
 const MAX_LOG = 500, BETWEEN = 30; // unseen exchanges between two shown messages
@@ -15,7 +16,8 @@ const HUMAN = 2; // in the archive: 0 is Nova, 1 is Rook
 const tokens = (v) => text(v, 1200).toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
 const text = (v, max) => String(v ?? '').trim().slice(0, max);
 const VERSION = 3; // 3: long sentences, words made from other words. Older languages can not carry what they think now.
-const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, level: 1, paused: false, sample: [], sessions: [], efforts: [], log: [], notes: {}, nextId: 1 };
+const SEEN = 30; // scenes from the guessing game that stay visible
+const EMPTY = { version: VERSION, minds: null, evolution: {}, debate: null, level: 1, paused: false, sample: [], sessions: [], efforts: [], log: [], notes: {}, nextId: 1, game: { round: null, streak: 0, best: 0, right: 0, seen: [] } };
 
 /** What can be drawn. The page shows these only as pictures. */
 export const SCENE = {
@@ -98,9 +100,11 @@ export class LanguageStore {
   }
 
   state() {
-    const { sessions, efforts, log, notes, level } = this.data;
+    const { sessions, efforts, log, notes, level, game: { round, streak, best, seen } } = this.data;
     return {
-      ready: Boolean(this.minds), training: this.training, error: this.error, names: NAMES, world: worldOf(level), scene: sceneOf(level), still: this.still, notes, efforts, sessions: sessions.length,
+      ready: Boolean(this.minds), training: this.training, error: this.error, names: NAMES, world: worldOf(level), scene: sceneOf(level), still: this.still, notes, efforts,
+      game: { streak, best, seen, round: round && { id: round.id, who: round.who, words: round.words, choices: round.choices } }, // without the answer
+      sessions: sessions.length,
       exchanges: this.evolution?.exchanges ?? 0, topic: this.data.debate?.topic, chosen: Boolean(this.data.debate?.chosen), thinking: Boolean(this.thinking), notice: this.notice, paused: this.data.paused,
       changes: (this.evolution?.changes ?? []).map((c) => (c.kind === 'rules' ? { rule: true, by: c.by, at: c.at } : { from: c.from, to: c.to, by: c.by, at: c.at })),
       // Harder messages from before wait until the human is ready for them.
@@ -127,6 +131,7 @@ export class LanguageStore {
       worker.on('message', ({ progress, minds, result }) => {
         if (progress) { Object.assign(this.training, progress); return; }
         this.data.minds = minds;
+        this.data.game = { ...this.data.game, round: null, ...(mode === 'fresh' ? { streak: 0, right: 0, seen: [] } : {}) };
         if (mode === 'fresh' && !this.data.debate?.chosen) this.data.debate = null;
         this.data.evolution = mode === 'fresh' ? {} : { ...this.evolution.toJSON(), open: {} };
         this.load();
@@ -244,6 +249,39 @@ export class LanguageStore {
     const words = tokens(sentence);
     if (!words.length || !text(meant, 800)) throw new Error('Write both the sentence and what you mean.');
     return this.minds.map((m, i) => { const u = m.understand(words), r = compare(text(meant, 800), u.meaning); return { name: NAMES[i], whole: u.whole, solved: r.solved && u.whole, unknown: r.unknown }; });
+  }
+
+  /** Guess the scene: a new sentence with four pictures. An open question stays until it is answered. */
+  play() {
+    this.need();
+    const g = this.data.game;
+    if (!g.round) {
+      g.round = { id: this.data.nextId++, ...newRound({ options: sceneOf(this.data.level), minds: this.minds, meaningOf: sceneMeaning, streak: g.streak, right: g.right, recent: g.seen.slice(-6).map((x) => x.scene) }) };
+      this.save();
+    }
+  }
+  guess(id, choice) {
+    const g = this.data.game, r = g.round;
+    if (!r || r.id !== id) throw new Error('That question is over. Ask for the next one.');
+    if (!Number.isInteger(choice) || !r.choices[choice]) throw new Error('Choose one of the pictures.');
+    const right = choice === r.answer;
+    g.streak = right ? g.streak + 1 : 0;
+    g.best = Math.max(g.best, g.streak);
+    if (right) g.right++;
+    g.seen = [...g.seen, { id, who: r.who, words: r.words, scene: r.choices[r.answer], right }].slice(-SEEN);
+    g.round = null;
+    this.save();
+    return { right, answer: r.answer, streak: g.streak, best: g.best };
+  }
+
+  /** A human gives an order, in their language. Both act out what they understood, right or wrong. Nothing is learned or saved. */
+  order(sentence) {
+    this.need();
+    const words = tokens(sentence), said = String(words);
+    if (!words.length) throw new Error('Write an order in their language first.');
+    // Their own puzzles are not acted out: that would give the answer away.
+    if (String(this.data.game.round?.words) === said || this.data.log.some((m) => m.who !== HUMAN && !m.solved && String(m.words) === said)) throw new Error('That is their own sentence, and it is still a puzzle. Give them one of yours.');
+    return this.minds.map((m, i) => ({ name: NAMES[i], ...act(m.understand(words), SCENE), unknown: [...new Set(words.filter((w) => !m.analyse(w)))] }));
   }
 
   note(word, note) {

@@ -68,6 +68,32 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
 .pics button:hover { border-color: #8d99a5; } .pics button[aria-pressed="true"] { border-color: #d9bd7f; box-shadow: 0 0 0 1px #d9bd7f; }
 .sent { display: block; padding: 0; border: 0; border-radius: 4px; width: 170px; aspect-ratio: 5 / 2; flex: none; } #exchange .msg:first-child { border-top: 0; padding-top: 0; }
 .half { border-left: 3px solid var(--line); padding-left: 12px; margin-bottom: 10px; }
+/* The two games. */
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.choices button { padding: 0; border: 0; border-radius: 8px; outline-offset: 0; background: #1d252c; overflow: hidden; aspect-ratio: 5 / 2; position: relative; } .choices svg { display: block; width: 100%; height: 100%; }
+.choices button:hover:not(:disabled) { outline: 2px solid #8d99a5; } .choices button:focus-visible { outline: 3px solid var(--a); } .choices button:disabled { opacity: .35; } .choices button.yes { opacity: 1; outline: 3px solid var(--good); } .choices button.oops { opacity: .7; outline: 3px solid var(--bad); }
+.choices b { position: absolute; right: 6px; top: 4px; padding: 0 8px; border-radius: 10px; background: var(--card); font-size: 13px; }
+.speaker { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: center; } .speaker > svg { width: 64px; height: 70px; } .speaker .words { margin: 0; }
+.streak { font-weight: 600; font-size: 14px; } .seen { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; align-items: center; border-top: 1px solid var(--line); padding: 8px 0; } .seen .sent { width: 120px; } .seen .words { margin: 0; } .seen .word { font-size: 15px; }
+#seen { max-height: 260px; overflow-y: auto; } details summary { cursor: pointer; font-weight: 600; font-size: 14px; margin-top: 10px; }
+#chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 10px 0; max-height: 132px; overflow-y: auto; } #chips .word { font-size: 15px; border-color: var(--line); }
+#acted .stage { margin: 6px 0; } #acted > div { margin-top: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .happy { animation: hop .45s 3; } .sad { animation: shake .4s 2; } .choices button.yes { animation: pop .35s; }
+  .acting :is(.a, .b, .m) { transform-box: fill-box; transform-origin: 50% 100%; animation: 1.6s ease-in-out 4 both; }
+  .acting.no .a { animation: shake .5s 6; }
+  .acting.follow :is(.a, .b) { animation-name: walk; } .acting.fear .a { animation: flee 1.6s 4 both; } .acting.fear .m, .acting.talk .m, .acting.learn .m, .acting.want .m, .acting.help .m { animation-name: pulse; }
+  .acting.grow .a { animation-name: rise; } .acting.die .a { animation: fall 1.6s ease-in 2 both; transform-origin: 0 100%; } .acting.laugh .a { animation: hop .4s 12; } .acting.laugh .m { animation: shake .5s 8; }
+  .acting.suffer .a { animation-name: droop; } .acting.have .b, .acting.remember .b { animation-name: float; } .acting.find .m, .acting.seek .m { animation-name: search; } .acting.seek .a { animation-name: search; }
+  .acting.create .m { animation: hammer .8s 8; transform-origin: 30% 100%; } .acting.create .b { animation-name: rise; } .acting.give .b { animation-name: pass; } .acting.thank .a { animation-name: droop; }
+  .acting.greet .m { animation: hammer .8s 8; } .acting.want .b { animation-name: pull; } .acting.help .b { animation: hop .5s 8; } .acting.destroy .m { animation-name: pulse; } .acting.destroy .b { animation: blow 1.6s 3 both; } .acting.exist .a { animation-name: breathe; }
+}
+@keyframes hop { 50% { transform: translateY(-14px); } } @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } } @keyframes pop { 50% { transform: scale(1.05); } }
+@keyframes walk { 0% { transform: translateX(-34px); } 20%, 60% { translate: 0 -7px; } 40%, 80% { translate: 0 0; } 100% { transform: translateX(14px); } }
+@keyframes flee { 0% { transform: none; } 10%, 30% { transform: translateX(5px); } 20%, 40% { transform: translateX(-5px); } 100% { transform: translateX(-60px); } }
+@keyframes pulse { 50% { transform: scale(1.18); } } @keyframes rise { from { transform: scale(.3); } 70%, to { transform: none; } } @keyframes fall { from { transform: rotate(-82deg); } 35% { transform: rotate(-82deg); } 70%, to { transform: none; } }
+@keyframes droop { 50% { transform: scaleY(.84) skewX(-5deg); } } @keyframes breathe { 50% { transform: scaleY(1.05); } } @keyframes float { 50% { transform: translateY(-10px); } } @keyframes search { 25% { transform: translateX(-24px); } 75% { transform: translateX(24px); } }
+@keyframes hammer { 50% { transform: rotate(-24deg); } } @keyframes pass { from { transform: translateX(-130px); } 70%, to { transform: none; } } @keyframes pull { 70%, to { transform: translateX(-70px); } } @keyframes blow { 30% { transform: none; opacity: 1; } 75%, 90% { transform: scale(1.5) rotate(20deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (max-width: 860px) { .point { grid-template-columns: minmax(0, 1fr); } .cols { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 560px) { #slots button { grid-template-columns: minmax(0, 1fr); } #slots button > span { grid-row: auto; width: 48px; } }
 </style>
@@ -93,6 +119,22 @@ svg.draw { fill: none; stroke: none; stroke-linecap: round; stroke-linejoin: rou
     <progress id="bar" max="1" value="0" hidden aria-label="Training progress"></progress>
     <div class="numbers" id="numbers"></div>
   </section>
+
+  <div class="cols" id="games" hidden>
+    <section id="guessing">
+      <div class="row between"><h2>Guess the scene</h2><span class="streak" id="streak"></span></div>
+      <p class="note">One of them says something. Which picture is it about? Words come back from question to question, so your guesses get better.</p>
+      <div id="round"></div>
+      <details id="earlier" hidden><summary>Scenes so far</summary><div id="seen"></div></details>
+    </section>
+    <section>
+      <h2>Give them orders</h2>
+      <p class="note">Write something in their language, and they act out what they understood. Select words you have heard, or type. The order of the words matters.</p>
+      <form class="row" id="command"><input id="wish" maxlength="1200" placeholder="Your order in their language" aria-label="Your order in their language" autocomplete="off" required style="flex:1 1 200px"><button class="main">Act it out</button><button type="button" id="wipe">Clear</button></form>
+      <div id="chips"></div>
+      <div id="acted" role="status"></div>
+    </section>
+  </div>
 
   <section id="pointing" hidden>
     <h2>Talk with pictures</h2>
@@ -171,7 +213,7 @@ function wordButton(w) {
   const b = el('button', 'word' + (w === chosen ? ' on' : ''), w);
   b.type = 'button';
   b.append(el('small', '', state.notes[w] ?? ''));
-  b.onclick = () => { chosen = chosen === w ? null : w; drawLog(); drawNotes(); };
+  b.onclick = () => { chosen = chosen === w ? null : w; drawLog(); drawNotes(); drawGames(); };
   return b;
 }
 
@@ -232,12 +274,13 @@ function drawNotes() {
   if ($('notes').contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // do not disturb typing
   const count = new Map();
   for (const m of state.log) if (m.who < 2) for (const w of new Set(m.words)) count.set(w, (count.get(w) ?? 0) + 1);
+  for (const x of [...(state.game?.seen ?? []), state.game?.round ?? { words: [] }]) for (const w of new Set(x.words)) count.set(w, (count.get(w) ?? 0) + 1);
   for (const w of Object.keys(state.notes)) if (!count.has(w)) count.set(w, 0);
   $('notes').replaceChildren(...[...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([w, n]) => {
     const r = el('tr'), a = el('td'), b = el('td'), input = el('input'), word = wordButton(w);
     word.lastChild.remove();
     input.value = state.notes[w] ?? ''; input.maxLength = 200; input.setAttribute('aria-label', `Your guess for ${w}`);
-    input.onchange = async () => { if (input.value.trim()) state.notes[w] = input.value.trim(); else delete state.notes[w]; await call('/language/note', { word: w, note: input.value }); drawLog(); };
+    input.onchange = async () => { if (input.value.trim()) state.notes[w] = input.value.trim(); else delete state.notes[w]; await call('/language/note', { word: w, note: input.value }); drawLog(); drawGames(); };
     a.append(word); b.append(input);
     r.append(a, el('td', 'note', n ? `${n} times` : 'your piece'), b);
     return r;
@@ -258,6 +301,8 @@ const body = (mood, color) => F(color, 'M-9.5 0V-34Q-9.5-45 0-45Q9.5-45 9.5-34V0
 const SWORD = F(GREY, 'M-3-18V-57L0-64L3-57V-18Z') + L(GOLD, 4.5, 'M-9-17H9M0-16V-5');
 const HEART = F(RED, 'M0-3Q-27-22-27-39Q-26-54-13-54Q-4-54 0-44Q4-54 13-54Q26-54 27-39Q27-22 0-3Z');
 const FIGURE = {
+  // Someone or something they did not understand.
+  unknown: () => `<circle cx="0" cy="-30" r="25" stroke="${DIM}" stroke-width="3" stroke-dasharray="6 7"/>` + L(GREY, 5, 'M-8-38Q-8-47 0-47Q9-47 9-39Q9-34 4-31Q0-28 0-23') + O(GREY, 0, -14, 3.2),
   I: (m) => `<g transform="scale(.82)">${body(m, GOLD)}</g>${F(BONE, 'M-7-66H7L0-56Z')}`,
   you: (m) => `<g transform="translate(9 0) scale(.92)">${body(m, TEAL)}</g>${F(BONE, 'M-22-37L-10-29L-22-21Z')}`,
   human: (m) => body(m, BONE),
@@ -319,7 +364,7 @@ const LABEL = { I: 'the one who speaks', you: 'the one spoken to', question: 'as
   exist: 'only standing there', grow: 'arrow upwards', learn: 'open book', die: 'lying on the ground', have: 'holding it up', follow: 'walking behind it', find: 'magnifying glass', create: 'hammer and sparks', fear: 'backing away from it', talk: 'two speech bubbles', suffer: 'a weeping mask', give: 'passing it to an open hand', thank: 'bowing, with hands pressed together', seek: 'an eye, it is out of sight', remember: 'it appears in a thought', laugh: 'a laughing mask', greet: 'raised hand', help: 'lifebuoy', want: 'magnet', destroy: 'explosion', not: 'crossed out' };
 const SCALE = { small: 0.5, normal: 1, big: 1.6 };
 const at = (x, y, s, inner, turn = 0) => `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${s})">${inner}</g>`;
-const svg = (box, inner) => `<svg class="draw" viewBox="${box}" aria-hidden="true">${inner}</svg>`;
+const svg = (box, inner, cls = '') => `<svg class="draw ${cls}" viewBox="${box}" aria-hidden="true">${inner}</svg>`;
 const PERSON = ['I', 'you']; // always one, without size or sign
 function crowd(t, x, y, mood = 'calm') {
   if (PERSON.includes(t.noun)) t = { noun: t.noun, count: 'one', size: 'normal' };
@@ -352,32 +397,36 @@ const MARK = {
   want: L(RED, 12, 'M10-46H-4A17 17 0 0 0-4-12H10', FLAT) + L(BONE, 12, 'M10-46H19M10-12H19', FLAT) + L(GOLD, 3, 'M27-46H32M27-12H32M25-29H32'),
   destroy: F(RED, SPIKES(32, 17, 9, -30)) + F(GOLD, SPIKES(18, 9, 9, -30)),
 };
+const NOBODY = { noun: 'unknown', count: 'one', size: 'normal' };
 const BURST = F(GOLD, SPIKES(60, 40, 11, -36), 'opacity=".55"');
 /** Something thought of, away from who is thinking of it. */
 const THOUGHT = (inner) => O('#3a4853', 0, 0, 112, 66) + O('#3a4853', -108, 50, 14, 11) + O('#3a4853', -134, 68, 8, 7) + inner;
 const ALARM = F(RED, 'M-6-48H6L3.5-16H-3.5Z') + O(RED, 0, -5, 5);
-function drawScene(q) {
+/** how: '' for a still picture, or 'acting' to let it move. A part that is null was not understood. */
+function drawScene(q, how = '') {
   // Two groups need a wider picture. The dashed line keeps sizes comparable.
-  const a = q.subject, b = q.object, wide = ['follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember', 'greet', 'help', 'want', 'destroy'].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
+  const a = q.subject ?? NOBODY, b = q.object ?? NOBODY, wide = ['follow', 'find', 'create', 'fear', 'give', 'thank', 'seek', 'remember', 'greet', 'help', 'want', 'destroy', null].includes(q.verb), w = wide ? 700 : 500, y = wide ? 246 : 172;
   const line = `<path fill="#141a1f" d="M0 ${y - 7}H${w}V${w}H0Z"/><path class="faint" d="M0 ${y - 60}H${w}"/>`;
   const crossed = q.not ? `<path class="cross" d="M${w / 2 - 60} ${y - 132}l120 125m0-125l-120 125"/>` : '';
+  const part = (name) => (inner) => `<g class="${name}">${inner}</g>`, M = part('m'), A = (...x) => part('a')(crowd(a, ...x)), B = (...x) => part('b')(crowd(b, ...x));
   const body = {
-    exist: () => crowd(a, 250, y), die: () => `<g class="lifeless">${crowd(a, 205, y - 14 * SCALE[a.size], 'lifeless')}</g>`, learn: () => crowd(a, 215, y) + at(370, y, 1.1, MARK.learn),
-    grow: () => `<g opacity=".4">${crowd({ ...a, size: 'small', count: 'one' }, 90, y)}</g>` + crowd(a, 235, y) + at(400, y, 1.6, MARK.grow),
-    have: () => crowd(a, 250, y, 'lifting') + `<g transform="translate(125 ${{ small: 72, normal: 46, big: 24 }[a.size]}) scale(.5)">${crowd(b, 250, 100)}</g>` + `<path class="mark" d="M165 ${{ small: 126, normal: 100, big: 78 }[a.size]}H335"/>`,
-    follow: () => crowd(a, 150, y) + ARROW(318, y - 25) + crowd(b, 500, y) + ARROW(668, y - 25),
-    find: () => crowd(a, 150, y) + at(340, y - 10, 1.4, MARK.find) + crowd(b, 540, y), create: () => crowd(a, 150, y) + at(335, y - 10, 1.4, MARK.create) + crowd(b, 540, y),
-    fear: () => ARROW(30, y - 150, 180) + crowd(a, 150, y, 'scared') + at(340, y - 12, 1.7, ALARM) + crowd(b, 540, y),
-    talk: () => crowd(a, 215, y) + at(400, y - 40, 1.4, MARK.talk), suffer: () => crowd(a, 215, y, 'crying') + at(390, y - 20, 1.3, MARK.suffer),
-    give: () => crowd(a, 150, y) + at(390, y - 26, 0.7, crowd(b, 0, 0)) + ARROW(532, y - 48) + at(620, y - 40, 1.6, MARK.hand),
-    thank: () => crowd(a, 150, y, 'bowing') + at(345, y - 66, 1.5, MARK.thank) + crowd(b, 540, y),
-    seek: () => crowd(a, 150, y) + at(345, y - 24, 1.5, MARK.seek) + `<g class="unseen">${crowd(b, 540, y)}</g>`,
-    remember: () => crowd(a, 150, y) + at(480, y - 128, 1.5, THOUGHT(at(-2, 32, (b.quality ?? 'plain') === 'plain' ? 0.62 : 0.46, crowd(b, 0, 0)))),
-    laugh: () => crowd(a, 215, y) + at(400, y - 20, 1.3, MARK.laugh), greet: () => crowd(a, 150, y) + at(345, y - 50, 1.3, MARK.greet) + crowd(b, 540, y),
-    help: () => crowd(a, 150, y) + at(345, y - 20, 1.3, MARK.help) + crowd(b, 540, y), want: () => crowd(a, 150, y) + at(345, y - 20, 1.3, MARK.want) + crowd(b, 540, y),
-    destroy: () => crowd(a, 150, y) + at(345, y - 8, 1.3, MARK.destroy) + at(540, y, SCALE[b.size] * (b.count === 'one' ? 1 : 1.5), BURST) + crowd(b, 540, y),
+    exist: () => A(250, y), die: () => `<g class="lifeless">${A(205, y - 14 * SCALE[a.size], 'lifeless')}</g>`, learn: () => A(215, y) + M(at(370, y, 1.1, MARK.learn)),
+    grow: () => `<g opacity=".4">${crowd({ ...a, size: 'small', count: 'one' }, 90, y)}</g>` + A(235, y) + M(at(400, y, 1.6, MARK.grow)),
+    have: () => A(250, y, 'lifting') + `<g transform="translate(125 ${{ small: 72, normal: 46, big: 24 }[a.size]}) scale(.5)">${B(250, 100)}</g>` + `<path class="mark" d="M165 ${{ small: 126, normal: 100, big: 78 }[a.size]}H335"/>`,
+    follow: () => A(150, y) + ARROW(318, y - 25) + B(500, y) + ARROW(668, y - 25),
+    find: () => A(150, y) + M(at(340, y - 10, 1.4, MARK.find)) + B(540, y), create: () => A(150, y) + M(at(335, y - 10, 1.4, MARK.create)) + B(540, y),
+    fear: () => ARROW(30, y - 150, 180) + A(150, y, 'scared') + M(at(340, y - 12, 1.7, ALARM)) + B(540, y),
+    talk: () => A(215, y) + M(at(400, y - 40, 1.4, MARK.talk)), suffer: () => A(215, y, 'crying') + M(at(390, y - 20, 1.3, MARK.suffer)),
+    give: () => A(150, y) + at(390, y - 26, 0.7, B(0, 0)) + ARROW(532, y - 48) + at(620, y - 40, 1.6, MARK.hand),
+    thank: () => A(150, y, 'bowing') + M(at(345, y - 66, 1.5, MARK.thank)) + B(540, y),
+    seek: () => A(150, y) + M(at(345, y - 24, 1.5, MARK.seek)) + `<g class="unseen">${B(540, y)}</g>`,
+    remember: () => A(150, y) + at(480, y - 128, 1.5, THOUGHT(at(-2, 32, (b.quality ?? 'plain') === 'plain' ? 0.62 : 0.46, B(0, 0)))),
+    laugh: () => A(215, y) + M(at(400, y - 20, 1.3, MARK.laugh)), greet: () => A(150, y) + M(at(345, y - 50, 1.3, MARK.greet)) + B(540, y),
+    help: () => A(150, y) + M(at(345, y - 20, 1.3, MARK.help)) + B(540, y), want: () => A(150, y) + M(at(345, y - 20, 1.3, MARK.want)) + B(540, y),
+    destroy: () => A(150, y) + M(at(345, y - 8, 1.3, MARK.destroy)) + at(540, y, SCALE[b.size] * (b.count === 'one' ? 1 : 1.5), BURST) + B(540, y),
+    null: () => A(150, y) + at(345, y - 30, 1.2, FIGURE.unknown()) + (q.object ? B(540, y) : ''),
   }[q.verb]();
-  return svg(`0 0 ${w} ${w * 0.4}`, line + body + crossed + (q.question ? at(w - 45, 74, 1, MARK.question) : ''));
+  return svg(`0 0 ${w} ${w * 0.4}`, line + body + crossed + (q.question ? at(w - 45, 74, 1, MARK.question) : ''), how && `${how} ${q.not ? 'no' : q.verb ?? 'puzzled'}`);
 }
 const DOTS = { one: [[0, 0]], two: [[-10, 0], [10, 0]], three: [[-10, 8], [10, 8], [0, -10]], many: [[-14, -12], [0, -14], [14, -12], [-14, 3], [0, 1], [14, 3], [-7, 16], [8, 16]] };
 const ICON = {
@@ -463,6 +512,82 @@ $('send').onclick = async () => {
   if (await call('/language/send', scene)) { chosen = null; $('filter').value = 'all'; await refresh(); }
   $('send').disabled = !!state.training;
 };
+/* The games. */
+/** Nova and Rook themselves: a head on a stand, each in its own colour. */
+const PORTRAIT = (who, mood = 'calm') => { const c = who ? '#e0793a' : '#4b93dd'; return svg('-32 -70 64 72', F(c, 'M-20-52H20Q25-52 25-47V-19Q25-14 20-14H-20Q-25-14-25-19V-47Q-25-52-20-52Z') + L(c, 3, 'M0-52V-60') + O(GOLD, 0, -62, 4) + F(c, 'M-13-9H13V0H-13Z') + F(NIGHT, 'M-19-46H19V-21H-19Z')
+  + (mood === 'happy' ? L(GOLD, 3, 'M-13-34Q-9-41-5-34M5-34Q9-41 13-34M-6-28Q0-23 6-28') : mood === 'sad' ? O(GOLD, -9, -36, 3) + O(GOLD, 9, -36, 3) + L(GOLD, 2.5, 'M-5-25Q0-29 5-25') : O(GOLD, -9, -36, 3.2) + O(GOLD, 9, -36, 3.2) + L(GOLD, 2.5, 'M-4-27H4')), mood); };
+let outcome = null, playing = false, gameDrawn;
+function drawGames() {
+  const { game } = state;
+  if (!game) return;
+  // Redraw only when something changed: otherwise the animations would start again, and the keyboard would lose its place.
+  const now = JSON.stringify([game, outcome, chosen, state.notes, !!state.training, playing]);
+  if (now === gameDrawn) return;
+  gameDrawn = now;
+  $('streak').textContent = game.best ? `${game.streak} in a row · best ${game.best}` : '';
+  const q = outcome ?? game.round, next = el('button', 'main', outcome ? 'Next' : 'Start');
+  next.type = 'button'; next.id = 'next'; next.disabled = playing || !!state.training; next.onclick = play;
+  if (!q) $('round').replaceChildren(next);
+  else {
+    const top = el('div', 'speaker'), says = el('div'), who = el('div', 'who'), words = el('div', 'words'), choices = el('div', 'choices');
+    top.innerHTML = PORTRAIT(q.who, outcome ? (outcome.right ? 'happy' : 'sad') : 'calm');
+    who.append(state.names[q.who], el('span', '', 'says')); words.append(...q.words.map(wordButton)); says.append(who, words); top.append(says);
+    choices.append(...q.choices.map((c, i) => {
+      const b = el('button'); b.type = 'button'; b.innerHTML = drawScene(c, outcome && i === outcome.answer ? 'acting' : ''); b.setAttribute('aria-label', `Picture ${i + 1}: ${describe(c)}`);
+      if (outcome) { b.disabled = true; if (i === outcome.answer) { b.className = 'yes'; b.append(el('b', '', '✓')); } else if (i === outcome.choice) { b.className = 'oops'; b.append(el('b', '', 'your guess')); } }
+      else { b.disabled = playing; b.onclick = () => guess(i); }
+      return b;
+    }));
+    const row = el('div', 'row'), said = el('span', outcome?.right ? 'ok' : 'no', outcome ? (outcome.right ? (outcome.streak > 2 ? `Yes! ${outcome.streak} in a row.` : 'Yes, that is it.') : 'Not that one. The marked picture is what they meant.') : 'Select a picture.');
+    said.setAttribute('role', 'status');
+    row.append(...(outcome ? [next] : []), said);
+    $('round').replaceChildren(top, choices, row);
+  }
+  const seen = game.seen.toReversed();
+  $('earlier').hidden = !seen.length;
+  $('seen').replaceChildren(...seen.map((x) => { const d = el('div', 'seen'), w = el('div', 'words'); w.append(...x.words.map(wordButton)); d.append(sceneButton(x.scene, 'sent'), w); return d; }));
+  // Words to build an order with: those you noted, then those from the latest scenes and messages.
+  const words = [...new Set([...Object.keys(state.notes), ...seen.flatMap((x) => x.words), ...state.log.toReversed().filter((m) => m.who < 2).slice(0, 12).flatMap((m) => m.words)])].slice(0, 40);
+  $('chips').replaceChildren(...words.map((w) => { const b = el('button', 'word', w); b.type = 'button'; b.append(el('small', '', state.notes[w] ?? '')); b.onclick = () => { $('wish').value = `${$('wish').value.trim()} ${w}`.trim(); }; return b; }));
+}
+/** For who can not see the pictures: what is drawn, not what it means. */
+const describe = (q) => { const t = (x) => (PERSON.includes(x.noun) ? LABEL[x.noun] : [x.count !== 'one' && LABEL[x.count], x.size !== 'normal' && LABEL[x.size], x.quality !== 'plain' && LABEL[x.quality], LABEL[x.noun]].filter(Boolean).join(', ')); return [t(q.subject), LABEL[q.verb], q.object && t(q.object), q.not && LABEL.not].filter(Boolean).join('; '); };
+async function play() {
+  playing = true; drawGames();
+  const ok = await call('/language/play', {}), s = ok && await call('/language/state');
+  playing = false;
+  if (s) { state = s; outcome = null; }
+  draw();
+  $('round').querySelector('.choices button')?.focus({ preventScroll: true });
+}
+async function guess(choice) {
+  const q = state.game.round;
+  playing = true; drawGames();
+  const r = await call('/language/guess', { id: q.id, choice }), s = await call('/language/state');
+  playing = false;
+  if (r) outcome = { ...q, ...r, choice };
+  if (s) state = s;
+  draw();
+  $('next')?.focus({ preventScroll: true });
+}
+$('wipe').onclick = () => { $('wish').value = ''; $('wish').focus(); };
+$('command').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const r = await call('/language/order', { sentence: $('wish').value });
+  if (!r) return $('acted').replaceChildren(el('p', 'no', $('problem').textContent));
+  const key = (x) => JSON.stringify([x.scene, x.whole, x.more, x.unknown]), both = key(r[0]) === key(r[1]);
+  $('acted').replaceChildren(...(both ? [r[0]] : r).map((x, i) => {
+    const d = el('div'), who = el('div', 'who'), stage = el('div', 'stage'), name = both ? state.names.join(' and ') : x.name;
+    d.className = i ? 'r' : ''; who.append(el('i'), name);
+    stage.innerHTML = x.scene ? drawScene({ ...x.scene }, 'acting') : svg('0 0 500 200', (both ? [0, 1] : [i]).map((n, k, all) => at(250 + (all.length > 1 ? (k ? 80 : -80) : 0), 165, 1.8, PORTRAIT(n, 'sad').replace('<svg', '<svg x="-32" y="-70" width="64" height="72"'))).join(''));
+    const lines = [x.whole ? `${both ? 'They' : x.name} understood every word.` : x.scene ? `${both ? 'They' : x.name} guessed. Together, these words are not a sentence they know.` : `${both ? 'They' : x.name} did not understand anything.`];
+    if (x.unknown.length) lines.push(`Never heard of: ${x.unknown.join(', ')}.`);
+    if (x.more) lines.push('There was more in it that can not be shown.');
+    d.append(who, stage, el('div', x.whole ? 'ok' : 'no', lines.join(' ')));
+    return d;
+  }));
+};
+
 function drawNumbers() {
   const t = state.training, last = state.efforts.at(-1), box = (n, s) => { const d = el('div'); d.append(el('strong', '', n), el('span', 'note', s)); return d; };
   $('numbers').replaceChildren(...(t ? [box(pct(t.known), 'of sentences understood by each other'), box(`${Math.max(0, Math.ceil(t.seconds - t.time))} s`, 'left')]
@@ -488,9 +613,10 @@ function draw() {
   if (state.error) $('problem').textContent = state.error;
   drawNumbers();
   $('tools').hidden = $('pointing').hidden = !state.ready;
+  $('games').hidden = !state.ready || !state.game;
   $('send').disabled = !!t;
   if (!state.ready) return;
-  drawLog(); drawNotes(); drawExchange();
+  drawLog(); drawNotes(); drawExchange(); drawGames();
   const world = JSON.stringify(state.world);
   $('changing').hidden = state.still;
   if (world !== drawn) { drawPointing(); $('world').replaceChildren(); drawn = world; for (const [k, v] of Object.entries(state.world)) $('world').append(el('dt', '', k), el('dd', '', v.join(', '))); }

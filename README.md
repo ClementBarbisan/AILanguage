@@ -82,6 +82,10 @@ With the page closed they go on more slowly while the server runs: one message e
 
 The app does not translate. **Talk with pictures** is the best start: put a scene together and say it to them. One of them answers in their language. Say something similar again, and compare which words come back. The pictures work like the icons of the alien translator in the game *Captain Blood*: people, planets, friends, enemies, war, danger, gifts and dreams, actions such as greet, help, want and destroy, and signs for qualities such as good, old or strange. There are also philosophical ideas, such as truth, freedom, fate, justice and nothing.
 
+**Guess the scene** is the quickest way in: one of them says a sentence, and you pick the picture it describes out of four. It begins with a few ideas and adds more as you get better. With a streak, the pictures look more and more alike. The scenes you have seen stay on the page with their sentences.
+
+**Give them orders** turns it around: you write in their language, and Nova and Rook act out what they understood. Put the words in the wrong order and they guess, which often shows you what a word does. They do not act out their own unsolved messages, because that would give the answer away. Neither game changes the language.
+
 When an update brings new ideas, Nova and Rook coin words for them from the words they have. The rest of the language stays, and a copy from before is kept as `language-data.json.before-…-ideas`.
 
 You also get their messages, a notebook for your guesses, and three kinds of evidence: whether your translation is right, which words return in which messages, and whether Nova and Rook understand you when you speak to them.

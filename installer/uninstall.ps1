@@ -4,7 +4,7 @@ $here = $PSScriptRoot
 $list = Join-Path $here 'installed-files.txt'
 if (-not (Test-Path $list)) { Write-Host 'This is not an installed copy of AILanguage.'; exit 1 }
 $running = Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object { $_.CommandLine -like "*$(Join-Path $here 'start.ps1')*" }
-if ($running) { Write-Host 'Please close the AILanguage window first, then uninstall again.'; if ($Data -eq 'ask') { Read-Host 'Press Enter' }; exit 1 }
+if ($running) { Write-Host "Please close the AILanguage window first, then uninstall again. No window? Then run: powershell -ExecutionPolicy Bypass -File `"$(Join-Path $here 'autostart.ps1')`" -Off"; if ($Data -eq 'ask') { Read-Host 'Press Enter' }; exit 1 }
 
 $own = @(Get-ChildItem $here | Where-Object { $_.Name -like 'language-data.json*' -or $_.Name -like 'memory.json*' -or $_.Name -eq 'runs' })
 if ($own -and $Data -eq 'ask') { $Data = if ((Read-Host 'Also delete your conversations, notes and their language? This can not be undone. [y/N]') -match '^\s*y') { 'delete' } else { 'keep' } }

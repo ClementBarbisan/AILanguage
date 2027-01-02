@@ -38,13 +38,13 @@ For an installed copy, run `models.ps1` in its folder. The result is in `gpu.jso
 
 ## Start with Windows
 
-This makes the server start by itself, minimized, each time you log in:
+This makes the server start by itself, without a window, each time you log in:
 
 ```powershell
 npm run autostart
 ```
 
-And this turns it off again:
+And this turns it off again, and stops the copy without a window:
 
 ```powershell
 npm run autostart:off
